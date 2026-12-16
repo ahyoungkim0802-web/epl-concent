@@ -1119,8 +1119,8 @@ body.is-admin .toast{bottom:28px;}
           <p class="adm-status" id="connStatus"></p>
 
           <ol class="adm-steps">
-            <li><b>1.</b> 구글 드라이브에서 <b>새 스프레드시트</b>를 만듭니다. (이름 예: EPL 전자동의서)</li>
-            <li><b>2.</b> 시트 메뉴 <b>확장 프로그램 → Apps Script</b>를 열고, 아래 <b>[Apps Script 코드 복사]</b>를 눌러 붙여넣은 뒤 저장합니다.</li>
+            <li><b>1.</b> 구글 시트 <b>[EPL 동백1관] 2026 신규생 전자동의서 응답</b>을 엽니다.</li>
+            <li><b>2.</b> 시트 메뉴 <b>확장 프로그램 → Apps Script</b>를 열고, 기본 코드를 지운 자리에 아래 <b>[Apps Script 코드 복사]</b> 내용을 붙여넣은 뒤 저장합니다.</li>
             <li><b>3.</b> 오른쪽 위 <b>배포 → 새 배포</b>에서 유형 <b>웹 앱</b>, 실행 계정 <b>나</b>, 액세스 권한 <b>모든 사용자</b>로 배포하고, 나온 <b>웹 앱 URL</b>(…/exec)을 위 칸에 붙여넣고 저장합니다.</li>
           </ol>
           <div class="adm-code-actions">
@@ -1178,14 +1178,18 @@ body.is-admin .toast{bottom:28px;}
  *   - 관리자 페이지가 읽을 수 있도록 JSON으로 응답 (doGet)
  *
  * 참고
- *   - 웹 앱 URL은 사실상 열쇠입니다. 이 주소를 아는 사람은 제출 내역을 볼 수 있으니
- *     카톡방 등에 그대로 공유하지 마세요.
+ *   - 학부모 화면이 쓰는 동작(제출 submit · 문구 조회 config · 점검 ping)은 누구나 부를 수 있습니다.
+ *   - 제출 내역 조회(list · get) · 서명(signature) · 문구 저장(saveConfig)은
+ *     ADMIN_KEY(관리자 페이지 비밀번호와 같은 값)가 맞아야만 열립니다.
  *   - 시트를 직접 지우면 그 기록은 목록에서도 사라집니다. 서명 파일은 드라이브에 남습니다.
  */
 
 var SHEET_NAME = '제출내역';
 var CONFIG_SHEET = '설정';
 var FOLDER_NAME = 'EPL 전자동의서 서명';
+
+/* 관리자 기능 잠금 열쇠 — index.html의 ADMIN_PASSWORD와 같은 값이어야 합니다. */
+var ADMIN_KEY = 'epl0012!';
 
 var HEADERS = [
   '문서번호', '제출일시', '학생이름', '생년월일', '성별', '자택주소',
@@ -1212,14 +1216,17 @@ function doGet(e) {
       return json_({ ok: true, config: readConfig_() });
     }
     if (action === 'list') {
+      if (!isAdmin_(p.key)) return json_({ ok: false, error: 'unauthorized' });
       return json_({ ok: true, records: listRecords_() });
     }
     if (action === 'get') {
+      if (!isAdmin_(p.key)) return json_({ ok: false, error: 'unauthorized' });
       var rec = getRecord_(p.id);
       if (!rec) return json_({ ok: false, error: 'not_found' });
       return json_({ ok: true, record: rec });
     }
     if (action === 'signature') {
+      if (!isAdmin_(p.key)) return json_({ ok: false, error: 'unauthorized' });
       var dataUrl = getSignature_(p.id);
       if (!dataUrl) return json_({ ok: false, error: 'no_signature' });
       return json_({ ok: true, dataUrl: dataUrl });
@@ -1240,6 +1247,7 @@ function doPost(e) {
     var type = body.type || 'submit';
 
     if (type === 'saveConfig') {
+      if (!isAdmin_(body.key)) return json_({ ok: false, error: 'unauthorized' });
       writeConfig_(body.config || {});
       return json_({ ok: true });
     }
@@ -1451,6 +1459,11 @@ function folder_() {
 }
 
 /* ============================ 응답 ================================ */
+/** 관리자 동작(list · get · signature · saveConfig)에 넘어온 key가 맞는지 확인 */
+function isAdmin_(key) {
+  return String(key || '') === ADMIN_KEY;
+}
+
 function json_(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
@@ -1481,6 +1494,12 @@ function setup() {
 
 /* --- Google Form 응답 엔드포인트 --------------------------------------- */
 const FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSfQbdmx_k6WRX65HU_PKpEkxI9hoxi8-04jTIIgQvFVoRcJEg/formResponse';
+
+/* --- Google Apps Script 웹앱 URL ----------------------------------------
+   관리자 페이지 3번 탭에서 배포한 뒤 …/exec 주소를 여기에 넣으면
+   학부모 휴대폰마다 따로 설정하지 않아도 제출·문구 불러오기가 자동으로 연결됩니다.
+   (이 주소만으로는 제출 내역을 볼 수 없고, 관리자 비밀번호 key가 있어야 조회·수정됩니다.) */
+const APPS_SCRIPT_URL = '';
 
 /* --- Google Form entry ID ---------------------------------------------- */
 const ENTRY = {
@@ -1679,8 +1698,10 @@ function loadConfig(){
    백엔드(Apps Script) 통신
    ========================================================================= */
 function backendUrl(){
-  try { return String(localStorage.getItem(LS.url) || '').trim(); }
-  catch (e){ return ''; }
+  let saved = '';
+  try { saved = String(localStorage.getItem(LS.url) || '').trim(); }
+  catch (e){ saved = ''; }
+  return saved || String(APPS_SCRIPT_URL || '').trim();
 }
 function setBackendUrl(url){
   try {
@@ -2638,7 +2659,7 @@ async function loadAdminRecords(){
 
   if (backendUrl()){
     try {
-      const d = await apiGet({ action: 'list' });
+      const d = await apiGet({ action: 'list', key: ADMIN_PASSWORD });
       ADMIN_ROWS = (d.records || []).map(r => Object.assign({ local: false }, r));
       ADMIN_SOURCE = 'remote';
       renderRecords();
@@ -2720,7 +2741,7 @@ async function openRecord(id){
 
   if (!rec){
     try {
-      const d = await apiGet({ action: 'get', id: id });
+      const d = await apiGet({ action: 'get', id: id, key: ADMIN_PASSWORD });
       rec = d.record;
     } catch (e){
       showToast('내역을 불러오지 못했습니다.');
@@ -2729,7 +2750,7 @@ async function openRecord(id){
   }
   if (!rec.signature && row.hasSignature){
     try {
-      const s = await apiGet({ action: 'signature', id: id });
+      const s = await apiGet({ action: 'signature', id: id, key: ADMIN_PASSWORD });
       rec.signature = s.dataUrl;
     } catch (e){ /* 서명 이미지는 없이 열기 */ }
   }
@@ -2882,7 +2903,7 @@ async function saveConfig(){
 
   $('#cfgStatus').textContent = '구글 시트에 저장하는 중…';
   try {
-    await apiPost({ type: 'saveConfig', config: CONFIG });
+    await apiPost({ type: 'saveConfig', key: ADMIN_PASSWORD, config: CONFIG });
   } catch (e){
     $('#cfgStatus').textContent = '전송하지 못했습니다. 연동 주소를 확인해 주세요.';
     return;
