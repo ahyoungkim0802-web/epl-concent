@@ -1055,7 +1055,7 @@ body.is-admin .toast{bottom:28px;}
           <ul class="rec-list" id="recList"></ul>
           <div class="adm-empty" id="recEmpty" hidden></div>
         </div>
-        <p class="adm-note">내역을 누르면 보호자 자필서명이 들어간 동의서가 열리고, 그 화면에서 <b>PDF 저장·인쇄</b>와 <b>서명 이미지(PNG) 저장</b>을 할 수 있습니다.</p>
+        <p class="adm-note">내역을 누르면 보호자 자필서명이 들어간 동의서가 열리고, 그 화면에서 <b>PDF 저장·인쇄</b>와 <b>서명된 동의서 PNG 저장</b>을 할 수 있습니다.</p>
       </section>
 
       <!-- ---------- TAB 2 : 내용 수정 ---------- -->
@@ -1140,7 +1140,7 @@ body.is-admin .toast{bottom:28px;}
     <div class="adm-modal-body"><div class="preview-doc" id="previewDoc"></div></div>
     <div class="adm-modal-foot">
       <button type="button" class="btn btn-primary" id="btnAdminPrint">서명된 동의서 PDF 저장 / 인쇄</button>
-      <button type="button" class="btn btn-outline" id="btnAdminPng">서명 이미지(PNG) 저장</button>
+      <button type="button" class="btn btn-outline" id="btnAdminPng">서명된 동의서 PNG 저장</button>
     </div>
   </div>
 </div>
@@ -2171,52 +2171,6 @@ function downloadDataUrl(dataUrl, filename){
   a.click();
 }
 
-/* 저장된 서명 PNG에 학원명·서명일·보호자 이름을 붙여서 새 PNG로 만든다 */
-function captionedSignature(dataUrl, rec){
-  return new Promise(resolve => {
-    if (!dataUrl){ resolve(''); return; }
-    const img = new Image();
-    img.onload = () => {
-      const W = 1200, padX = 40, padY = 24, capH = 92;
-      const availW = W - padX * 2;
-      const sc = Math.min(availW / img.width, 420 / img.height, 1);
-      const dw = Math.max(1, Math.round(img.width * sc));
-      const dh = Math.max(1, Math.round(img.height * sc));
-      const H = dh + padY * 2;
-
-      const out = document.createElement('canvas');
-      out.width = W;
-      out.height = H + capH;
-      const c = out.getContext('2d');
-      c.fillStyle = '#FFFFFF';
-      c.fillRect(0, 0, out.width, out.height);
-      c.drawImage(img, Math.round((W - dw) / 2), padY, dw, dh);
-
-      c.strokeStyle = '#D8D2C4';
-      c.lineWidth = 1.5;
-      c.beginPath();
-      c.moveTo(padX, H + 16);
-      c.lineTo(W - padX, H + 16);
-      c.stroke();
-
-      const t = toDate(rec.submittedAt);
-      c.fillStyle = '#7D7B73';
-      c.font = '400 22px "Pretendard Variable", Pretendard, -apple-system, sans-serif';
-      c.textAlign = 'left';
-      c.fillText('EPL영어학원 동백 제1캠퍼스 · ' + formatKoDate(t), padX, H + 56);
-
-      c.fillStyle = '#1A2744';
-      c.font = '600 24px "Pretendard Variable", Pretendard, -apple-system, sans-serif';
-      c.textAlign = 'right';
-      c.fillText('보호자 ' + (rec.parentName || ''), W - padX, H + 56);
-
-      resolve(out.toDataURL('image/png'));
-    };
-    img.onerror = () => resolve(dataUrl);
-    img.src = dataUrl;
-  });
-}
-
 /* =========================================================================
    동의서 본문 (인쇄·관리자 미리보기 공용)
    ========================================================================= */
@@ -2483,7 +2437,7 @@ async function openRecord(id){
     '<span>' + esc(rec.parentName || '') + ' · ' + esc(rec.docNo || '') + '</span>';
   $('#previewDoc').innerHTML = contractHtml(rec);
   buildPrintDoc(rec);
-  $('#btnAdminPng').disabled = !rec.signature;
+  $('#btnAdminPng').disabled = false;
   $('#recModal').hidden = false;
   document.body.style.overflow = 'hidden';
 }
@@ -2507,11 +2461,51 @@ $('#btnAdminPrint').addEventListener('click', () => {
   setTimeout(restore, 60000);
 });
 
+/* 서명된 동의서 전체를 PNG 한 장으로 저장 (html2canvas는 누를 때만 불러옴) */
+function loadHtml2Canvas(){
+  if (window.html2canvas) return Promise.resolve(window.html2canvas);
+  if (loadHtml2Canvas._p) return loadHtml2Canvas._p;
+  loadHtml2Canvas._p = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+    s.integrity = 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H';
+    s.crossOrigin = 'anonymous';
+    s.onload = () => window.html2canvas ? resolve(window.html2canvas) : reject(new Error('html2canvas'));
+    s.onerror = () => { loadHtml2Canvas._p = null; reject(new Error('html2canvas load failed')); };
+    document.head.appendChild(s);
+  });
+  return loadHtml2Canvas._p;
+}
+
 $('#btnAdminPng').addEventListener('click', async () => {
-  if (!currentRecord || !currentRecord.signature) return;
-  const png = await captionedSignature(currentRecord.signature, currentRecord);
-  downloadDataUrl(png, 'EPL_동의서_서명_' + (currentRecord.studentName || '') + '_' + ymd(currentRecord.submittedAt) + '.png');
-  showToast('서명 이미지를 저장했습니다.');
+  if (!currentRecord) return;
+  const btn = $('#btnAdminPng');
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'PNG 만드는 중…';
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:760px;background:#fff;';
+  holder.innerHTML = '<div class="preview-doc" style="border:0;border-radius:0;max-width:none;">' + contractHtml(currentRecord) + '</div>';
+  document.body.appendChild(holder);
+  try {
+    const h2c = await loadHtml2Canvas();
+    const imgs = Array.prototype.slice.call(holder.querySelectorAll('img'));
+    await Promise.all(imgs.map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; })));
+    const canvas = await h2c(holder.firstChild, {
+      scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false,
+      windowWidth: 1100
+    });
+    downloadDataUrl(canvas.toDataURL('image/png'),
+      'EPL_동의서_' + (currentRecord.studentName || '') + '_' + ymd(currentRecord.submittedAt) + '.png');
+    showToast('서명된 동의서를 PNG로 저장했습니다.');
+  } catch (e){
+    console.warn('[EPL] png export failed', e);
+    showToast('PNG를 만들지 못했습니다. [PDF 저장 / 인쇄]를 이용해 주세요.');
+  } finally {
+    holder.remove();
+    btn.disabled = false;
+    btn.textContent = label;
+  }
 });
 
 /* ---------- 탭2 : 동의서 내용 ---------- */
