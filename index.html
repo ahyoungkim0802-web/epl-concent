@@ -1033,7 +1033,7 @@ body.is-admin .toast{bottom:28px;}
         <div class="adm-tabs" role="tablist">
           <button type="button" class="adm-tab is-on" data-tab="records" role="tab">📋 제출 내역 · 서명본 저장</button>
           <button type="button" class="adm-tab" data-tab="content" role="tab">✏️ 동의서 내용 추가 · 수정</button>
-          <button type="button" class="adm-tab" data-tab="connect" role="tab">🔗 구글 시트·드라이브 연동</button>
+          <button type="button" class="adm-tab" data-tab="connect" role="tab">🔗 서버 연결 상태</button>
         </div>
       </div>
 
@@ -1103,35 +1103,24 @@ body.is-admin .toast{bottom:28px;}
         </div>
       </section>
 
-      <!-- ---------- TAB 3 : 연동 ---------- -->
+      <!-- ---------- TAB 3 : 서버 연결 ---------- -->
       <section class="adm-panel" data-panel="connect" hidden>
         <div class="adm-card">
-          <h2>구글 시트·드라이브 연결</h2>
+          <h2>Supabase 서버 연결</h2>
           <p class="adm-help">
-            연결하면 제출 내역과 서명 원본(PNG)이 구글 시트·드라이브에 쌓여서 다른 기기에서도 이 관리자 페이지에서 볼 수 있습니다.<br>
-            연결하지 않아도 동의서 제출은 그대로 되고, 내역은 <b>이 브라우저에만</b> 저장됩니다.
+            학부모가 제출한 동의서와 자필 서명은 학원 Supabase 서버에 저장되고, 같은 내용이 구글폼 응답으로도 함께 전송됩니다.<br>
+            제출 내역 조회·서명본 확인·문구 저장은 관리자 로그인(서버에서 비밀번호 확인) 후에만 가능합니다.
           </p>
-          <div class="adm-url-row">
-            <input type="url" id="cfgBackend" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
-            <button type="button" class="btn-mini" id="btnSaveBackend">저장</button>
+          <div class="adm-code-actions">
             <button type="button" class="btn-mini" id="btnTestBackend">연결 테스트</button>
+            <button type="button" class="btn-mini" id="btnLogout">로그아웃</button>
           </div>
           <p class="adm-status" id="connStatus"></p>
-
-          <ol class="adm-steps">
-            <li><b>1.</b> 구글 시트 <b>[EPL 동백1관] 2026 신규생 전자동의서 응답</b>을 엽니다.</li>
-            <li><b>2.</b> 시트 메뉴 <b>확장 프로그램 → Apps Script</b>를 열고, 기본 코드를 지운 자리에 아래 <b>[Apps Script 코드 복사]</b> 내용을 붙여넣은 뒤 저장합니다.</li>
-            <li><b>3.</b> 오른쪽 위 <b>배포 → 새 배포</b>에서 유형 <b>웹 앱</b>, 실행 계정 <b>나</b>, 액세스 권한 <b>모든 사용자</b>로 배포하고, 나온 <b>웹 앱 URL</b>(…/exec)을 위 칸에 붙여넣고 저장합니다.</li>
-          </ol>
-          <div class="adm-code-actions">
-            <button type="button" class="btn-mini" id="btnCopyCode">📋 Apps Script 코드 복사</button>
-            <span class="adm-status" id="copyStatus"></span>
-          </div>
         </div>
 
         <div class="adm-card">
           <h2>이 브라우저에 저장된 내역</h2>
-          <p class="adm-help">연결 전에 테스트로 제출한 내역이 이 브라우저에 남아 있습니다. 필요 없으면 지우세요.</p>
+          <p class="adm-help">이 기기에서 제출한 동의서는 만일을 대비해 이 브라우저에도 백업됩니다. 필요 없으면 지우세요.</p>
           <button type="button" class="btn-mini danger" id="btnClearLocal">브라우저 저장 내역 모두 지우기</button>
           <p class="adm-status" id="clearStatus"></p>
         </div>
@@ -1161,345 +1150,23 @@ body.is-admin .toast{bottom:28px;}
 
 <div class="toast" id="toast" role="status"></div>
 
-<!-- 관리자 페이지 3번 탭의 [코드 복사] 버튼이 읽는 Apps Script 원문 -->
-<script type="text/plain" id="appsScriptCode">/**
- * EPL영어학원 전자동의서 · Google Apps Script 백엔드
- * ---------------------------------------------------------------
- * 쓰는 법 (자세한 순서는 관리자 페이지 3번 탭에 있습니다)
- *   1) 구글 드라이브에서 새 스프레드시트를 만든다. (예: EPL 전자동의서)
- *   2) 확장 프로그램 > Apps Script 를 열고 이 코드 전체를 붙여넣고 저장한다.
- *   3) 배포 > 새 배포 > 유형: 웹 앱 / 실행 계정: 나 / 액세스: 모든 사용자
- *      → 배포 후 나오는 "웹 앱 URL"(.../exec)을 관리자 페이지 3번 탭에 붙여넣는다.
- *
- * 하는 일
- *   - 제출 1건마다 [제출내역] 시트에 한 줄 기록
- *   - 서명 PNG를 드라이브 [EPL 전자동의서 서명] 폴더에 저장하고 링크를 시트에 기록
- *   - [설정] 시트에 동의서 문구(config JSON)를 저장/조회 → 학부모 화면 문구를 원격에서 수정
- *   - 관리자 페이지가 읽을 수 있도록 JSON으로 응답 (doGet)
- *
- * 참고
- *   - 학부모 화면이 쓰는 동작(제출 submit · 문구 조회 config · 점검 ping)은 누구나 부를 수 있습니다.
- *   - 제출 내역 조회(list · get) · 서명(signature) · 문구 저장(saveConfig)은
- *     ADMIN_KEY(관리자 페이지 비밀번호와 같은 값)가 맞아야만 열립니다.
- *   - 시트를 직접 지우면 그 기록은 목록에서도 사라집니다. 서명 파일은 드라이브에 남습니다.
- */
-
-var SHEET_NAME = '제출내역';
-var CONFIG_SHEET = '설정';
-var FOLDER_NAME = 'EPL 전자동의서 서명';
-
-/* 관리자 기능 잠금 열쇠 — index.html의 ADMIN_PASSWORD와 같은 값이어야 합니다. */
-var ADMIN_KEY = 'epl0012!';
-
-var HEADERS = [
-  '문서번호', '제출일시', '학생이름', '생년월일', '성별', '자택주소',
-  '보호자', '연락처', '알레르기·건강', '비상연락처·의료기관', '현금영수증',
-  '초상권동의', '규정동의', '조항수', '서명파일ID', '서명파일링크', '기록ID', '상세JSON'
-];
-
-/* =============================== GET =============================== */
-function doGet(e) {
-  var p = (e && e.parameter) ? e.parameter : {};
-  var action = p.action || 'list';
-  try {
-    if (action === 'ping') {
-      var sh = sheet_();
-      return json_({
-        ok: true,
-        app: 'epl-consent',
-        sheet: sh.getName(),
-        count: Math.max(0, sh.getLastRow() - 1),
-        time: new Date().toISOString()
-      });
-    }
-    if (action === 'config') {
-      return json_({ ok: true, config: readConfig_() });
-    }
-    if (action === 'list') {
-      if (!isAdmin_(p.key)) return json_({ ok: false, error: 'unauthorized' });
-      return json_({ ok: true, records: listRecords_() });
-    }
-    if (action === 'get') {
-      if (!isAdmin_(p.key)) return json_({ ok: false, error: 'unauthorized' });
-      var rec = getRecord_(p.id);
-      if (!rec) return json_({ ok: false, error: 'not_found' });
-      return json_({ ok: true, record: rec });
-    }
-    if (action === 'signature') {
-      if (!isAdmin_(p.key)) return json_({ ok: false, error: 'unauthorized' });
-      var dataUrl = getSignature_(p.id);
-      if (!dataUrl) return json_({ ok: false, error: 'no_signature' });
-      return json_({ ok: true, dataUrl: dataUrl });
-    }
-    return json_({ ok: false, error: 'unknown_action' });
-  } catch (err) {
-    return json_({ ok: false, error: errText_(err) });
-  }
-}
-
-/* =============================== POST ============================== */
-function doPost(e) {
-  try {
-    var body = {};
-    if (e && e.postData && e.postData.contents) {
-      body = JSON.parse(e.postData.contents);
-    }
-    var type = body.type || 'submit';
-
-    if (type === 'saveConfig') {
-      if (!isAdmin_(body.key)) return json_({ ok: false, error: 'unauthorized' });
-      writeConfig_(body.config || {});
-      return json_({ ok: true });
-    }
-    if (type === 'submit') {
-      var id = saveSubmission_(body.record || body);
-      return json_({ ok: true, id: id });
-    }
-    return json_({ ok: false, error: 'unknown_type' });
-  } catch (err) {
-    return json_({ ok: false, error: errText_(err) });
-  }
-}
-
-/* ============================ 제출 저장 ============================ */
-function saveSubmission_(rec) {
-  var sh = sheet_();
-  var id = rec.id || ('r' + Date.now());
-  var fileId = '';
-  var fileUrl = '';
-
-  if (rec.signature) {
-    var saved = saveSignature_(rec.signature, rec);
-    fileId = saved.id;
-    fileUrl = saved.url;
-  }
-
-  var detail = {};
-  for (var k in rec) {
-    if (k === 'signature') continue;
-    detail[k] = rec[k];
-  }
-  detail.hasSignature = !!fileId;
-
-  var submittedAt = rec.submittedAt || new Date().toISOString();
-
-  sh.appendRow([
-    rec.docNo || '',
-    submittedAt,
-    rec.studentName || '',
-    rec.birthLabel || '',
-    rec.gender || '',
-    rec.address || '',
-    rec.parentName || '',
-    rec.parentPhone || '',
-    rec.allergy || '',
-    rec.emergency || '',
-    rec.cashReceipt || '',
-    rec.portrait || '',
-    rec.rulesAgree ? '동의' : '',
-    (rec.agreements && rec.agreements.length) ? rec.agreements.length : 0,
-    fileId,
-    fileUrl,
-    id,
-    JSON.stringify(detail)
-  ]);
-
-  return id;
-}
-
-function saveSignature_(dataUrl, rec) {
-  var m = String(dataUrl).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-  if (!m) throw new Error('bad_signature');
-  var bytes = Utilities.base64Decode(m[2]);
-  var blob = Utilities.newBlob(bytes, m[1], fileName_(rec));
-  var file = folder_().createFile(blob);
-  return { id: file.getId(), url: file.getUrl() };
-}
-
-function fileName_(rec) {
-  var who = (rec.studentName || '학생') + '_' + (rec.parentName || '보호자');
-  var d = rec.submittedAt ? new Date(rec.submittedAt) : new Date();
-  var stamp;
-  try {
-    stamp = Utilities.formatDate(d, 'Asia/Seoul', 'yyyyMMdd_HHmm');
-  } catch (err) {
-    stamp = String(Date.now());
-  }
-  return '서명_' + who + '_' + stamp + '.png';
-}
-
-/* ============================ 조회 ================================ */
-function listRecords_() {
-  var sh = sheet_();
-  var last = sh.getLastRow();
-  if (last < 2) return [];
-  var values = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
-  var out = [];
-  for (var i = 0; i < values.length; i++) {
-    var r = values[i];
-    if (!r[16]) continue;
-    out.push({
-      id: String(r[16]),
-      docNo: String(r[0] || ''),
-      submittedAt: r[1] instanceof Date ? r[1].toISOString() : String(r[1] || ''),
-      studentName: String(r[2] || ''),
-      parentName: String(r[6] || ''),
-      parentPhone: String(r[7] || ''),
-      portrait: String(r[11] || ''),
-      hasSignature: !!r[14]
-    });
-  }
-  out.reverse();
-  return out;
-}
-
-function findRow_(id) {
-  var sh = sheet_();
-  var last = sh.getLastRow();
-  if (last < 2) return null;
-  var values = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
-  for (var i = values.length - 1; i >= 0; i--) {
-    if (String(values[i][16]) === String(id)) {
-      return { index: i + 2, row: values[i] };
-    }
-  }
-  return null;
-}
-
-function getRecord_(id) {
-  var hit = findRow_(id);
-  if (!hit) return null;
-  var detail = {};
-  try {
-    detail = JSON.parse(hit.row[17] || '{}');
-  } catch (err) {
-    detail = {};
-  }
-  detail.id = String(id);
-  detail.hasSignature = !!hit.row[14];
-  if (!detail.submittedAt) {
-    detail.submittedAt = hit.row[1] instanceof Date ? hit.row[1].toISOString() : String(hit.row[1] || '');
-  }
-  return detail;
-}
-
-function getSignature_(id) {
-  var hit = findRow_(id);
-  if (!hit) return '';
-  var fileId = String(hit.row[14] || '');
-  if (!fileId) return '';
-  var file = DriveApp.getFileById(fileId);
-  var blob = file.getBlob();
-  return 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(blob.getBytes());
-}
-
-/* ============================ 설정 ================================ */
-function readConfig_() {
-  var sh = configSheet_();
-  var rows = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), 2).getValues();
-  for (var i = 0; i < rows.length; i++) {
-    if (String(rows[i][0]) === 'config') {
-      try {
-        return JSON.parse(rows[i][1]);
-      } catch (err) {
-        return null;
-      }
-    }
-  }
-  return null;
-}
-
-function writeConfig_(cfg) {
-  var sh = configSheet_();
-  var text = JSON.stringify(cfg);
-  var rows = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), 2).getValues();
-  for (var i = 0; i < rows.length; i++) {
-    if (String(rows[i][0]) === 'config') {
-      sh.getRange(i + 1, 2).setValue(text);
-      return;
-    }
-  }
-  sh.appendRow(['config', text]);
-}
-
-/* ============================ 시트/폴더 ============================ */
-function sheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (!ss) throw new Error('스프레드시트에 연결되지 않았습니다. 시트의 확장 프로그램 > Apps Script에서 만들었는지 확인해 주세요.');
-  var sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh) {
-    sh = ss.insertSheet(SHEET_NAME);
-  }
-  var first = sh.getRange(1, 1, 1, HEADERS.length).getValues()[0];
-  var empty = true;
-  for (var i = 0; i < HEADERS.length; i++) {
-    if (String(first[i] || '')) { empty = false; break; }
-  }
-  if (empty) {
-    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
-    sh.setFrozenRows(1);
-  }
-  return sh;
-}
-
-function configSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = ss.getSheetByName(CONFIG_SHEET);
-  if (!sh) {
-    sh = ss.insertSheet(CONFIG_SHEET);
-    sh.getRange(1, 1, 1, 2).setValues([['key', 'value']]);
-  }
-  return sh;
-}
-
-function folder_() {
-  var it = DriveApp.getFoldersByName(FOLDER_NAME);
-  if (it.hasNext()) return it.next();
-  return DriveApp.createFolder(FOLDER_NAME);
-}
-
-/* ============================ 응답 ================================ */
-/** 관리자 동작(list · get · signature · saveConfig)에 넘어온 key가 맞는지 확인 */
-function isAdmin_(key) {
-  return String(key || '') === ADMIN_KEY;
-}
-
-function json_(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function errText_(err) {
-  return String((err && err.message) ? err.message : err);
-}
-
-/* ============================ 점검용 ============================== */
-/** 편집기에서 한 번 실행하면 시트/헤더/폴더를 미리 만들어 둡니다. */
-function setup() {
-  var sh = sheet_();
-  folder_();
-  configSheet_();
-  Logger.log('준비 완료: ' + sh.getParent().getUrl());
-}
-</script>
 
 <script>
 /* =========================================================================
    EPL영어학원 · 2026 신규생 정보 및 개인정보 동의서 + 관리자 페이지
    - 학부모: 2단계 작성 → 자필 전자서명 → 제출 (저장·인쇄 버튼 없음)
    - 관리자(?admin=1): 제출 내역 조회 · 서명본 PDF/PNG 저장 · 문구 수정 · 연동 설정
-   - 제출 경로: Google Form(formResponse) + Google Apps Script(선택) + localStorage
+   - 제출 경로: Supabase(consent_submissions) + Google Form(formResponse) + localStorage 백업
    ========================================================================= */
 
 /* --- Google Form 응답 엔드포인트 --------------------------------------- */
 const FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSfQbdmx_k6WRX65HU_PKpEkxI9hoxi8-04jTIIgQvFVoRcJEg/formResponse';
 
-/* --- Google Apps Script 웹앱 URL ----------------------------------------
-   관리자 페이지 3번 탭에서 배포한 뒤 …/exec 주소를 여기에 넣으면
-   학부모 휴대폰마다 따로 설정하지 않아도 제출·문구 불러오기가 자동으로 연결됩니다.
-   (이 주소만으로는 제출 내역을 볼 수 없고, 관리자 비밀번호 key가 있어야 조회·수정됩니다.) */
-const APPS_SCRIPT_URL = '';
+/* --- Supabase ------------------------------------------------------------
+   publishable 키는 공개용 키입니다. RLS로 학부모 화면은 제출(INSERT)·문구 읽기만 가능하고,
+   제출 내역 조회·문구 수정은 서버의 관리자 RPC(비밀번호 → 세션 토큰)로만 됩니다. */
+const SUPABASE_URL = 'https://niziohqkqsemlvjqdkus.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_A87BZCIjt1laX4XKd8nnRQ_0CaTu6Jl';
 
 /* --- Google Form entry ID ---------------------------------------------- */
 const ENTRY = {
@@ -1522,13 +1189,10 @@ const ENTRY = {
   portrait:     'entry.1695520007'
 };
 
-const ADMIN_PASSWORD = 'epl0012!';
-
 const LS = {
   config:  'epl_consent_config_v1',
   records: 'epl_consent_records_v1',
-  url:     'epl_consent_backend_url',
-  admin:   'epl_consent_admin_ok'
+  admin:   'epl_consent_admin_token'
 };
 
 const CONFIRM_LABEL = '확인하였습니다.';
@@ -1695,58 +1359,96 @@ function loadConfig(){
 }
 
 /* =========================================================================
-   백엔드(Apps Script) 통신
+   백엔드(Supabase) 통신
    ========================================================================= */
-function backendUrl(){
-  let saved = '';
-  try { saved = String(localStorage.getItem(LS.url) || '').trim(); }
-  catch (e){ saved = ''; }
-  return saved || String(APPS_SCRIPT_URL || '').trim();
+function uuid4(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.prototype.map.call(b, x => x.toString(16).padStart(2, '0')).join('');
+  return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
 }
-function setBackendUrl(url){
+
+async function sbFetch(path, opts, timeoutMs){
+  const o = opts || {};
+  const ctrl = window.AbortController ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 15000) : null;
   try {
-    if (url) localStorage.setItem(LS.url, url);
-    else localStorage.removeItem(LS.url);
-  } catch (e){}
+    const res = await fetch(SUPABASE_URL + path, {
+      method: o.method || 'GET',
+      headers: Object.assign(
+        { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+        /^sb_/.test(SUPABASE_ANON_KEY) ? {} : { Authorization: 'Bearer ' + SUPABASE_ANON_KEY },
+        o.headers || {}),
+      body: o.body,
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e){ data = text; }
+    if (!res.ok){
+      const err = new Error((data && data.message) || ('http-' + res.status));
+      err.status = res.status;
+      err.code = data && data.code;
+      throw err;
+    }
+    return data;
+  } finally { if (timer) clearTimeout(timer); }
 }
 
-async function apiGet(params){
-  const base = backendUrl();
-  if (!base) throw new Error('no-backend');
-  const qs = new URLSearchParams(params).toString();
-  const url = base + (base.indexOf('?') >= 0 ? '&' : '?') + qs;
-  const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-  if (!res.ok) throw new Error('http-' + res.status);
-  const data = await res.json();
-  if (!data || data.ok !== true) throw new Error((data && data.error) || 'bad-response');
-  return data;
+function sbRpc(fn, args){
+  return sbFetch('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(args || {}) });
 }
 
-async function apiPost(payload){
-  const base = backendUrl();
-  if (!base) throw new Error('no-backend');
-  await fetch(base, {
-    method: 'POST',
-    mode: 'no-cors',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
+function isAuthError(e){
+  return !!e && (e.status === 401 || e.status === 403 || e.code === '42501' || /unauthorized/i.test(e.message || ''));
+}
+
+/* 제출 저장: 서버 응답(ack)을 확인하고, 실패하면 최대 3번 재시도.
+   같은 id로 재시도하므로 첫 요청이 실제로는 저장됐다면 중복(23505)으로 성공 처리. */
+async function sbInsertSubmission(rec){
+  const payload = Object.assign({}, rec);
+  delete payload.signature;
+  const body = JSON.stringify({
+    id: rec.id,
+    student_name: rec.studentName,
+    parent_name: rec.parentName,
+    parent_phone: rec.parentPhone,
+    payload: payload,
+    signature: rec.signature || null
   });
+  let lastErr = null;
+  for (let attempt = 0; attempt < 3; attempt++){
+    if (attempt) await new Promise(r => setTimeout(r, 800 * attempt));
+    try {
+      await sbFetch('/rest/v1/consent_submissions', {
+        method: 'POST', body: body, headers: { Prefer: 'return=minimal' }
+      }, 20000);
+      return true;
+    } catch (e){
+      if (e.code === '23505') return true;
+      lastErr = e;
+      if (e.status && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) break;
+    }
+  }
+  throw lastErr || new Error('submit-failed');
 }
 
 /* 원격 문구가 더 최신이면 그대로 적용 */
 async function syncConfigFromBackend(){
-  if (!backendUrl()) return;
   try {
-    const d = await apiGet({ action: 'config' });
-    if (!d.config) return;
-    const remote = normalizeConfig(d.config);
+    const rows = await sbFetch('/rest/v1/consent_config?id=eq.1&select=config,updated_at');
+    const raw = rows && rows[0] && rows[0].config;
+    if (!raw || !Array.isArray(raw.clauses)) return;
+    const remote = normalizeConfig(raw);
     if (remote.savedAt && remote.savedAt > (CONFIG.savedAt || 0)){
       CONFIG = remote;
       writeLocalConfig(CONFIG);
       applyConfigToPage();
       renderAgreements();
     }
-  } catch (e){ /* 조용히 무시: 기본 문구로 동작 */ }
+  } catch (e){ console.warn('[EPL] config sync failed', e); /* 기본 문구로 동작 */ }
 }
 
 /* =========================================================================
@@ -2209,7 +1911,7 @@ function buildFormData(data){
   fd.append(ENTRY.emergency, data.emergency);
   if (data.cashReceipt) fd.append(ENTRY.cashReceipt, data.cashReceipt);
 
-  // 구글폼 entry가 있는 조항만 확인 표시를 남긴다 (관리자에서 새로 추가한 조항은 서명본·시트에만 기록)
+  // 구글폼 entry가 있는 조항만 확인 표시를 남긴다 (관리자에서 새로 추가한 조항은 서명본·서버에만 기록)
   data.agreements.forEach((a, i) => {
     const entry = CONFIG.clauses[i] && CONFIG.clauses[i].entry;
     if (entry) fd.append(entry, CONFIRM_LABEL);
@@ -2223,7 +1925,7 @@ function makeRecord(data){
   const t = data.signedAt;
   const docNo = 'EPL-DB1-' + t.getFullYear() + pad2(t.getMonth() + 1) + pad2(t.getDate()) + '-' + pad2(t.getHours()) + pad2(t.getMinutes());
   return {
-    id: 'r' + t.getTime() + Math.random().toString(36).slice(2, 7),
+    id: uuid4(),
     docNo: docNo,
     submittedAt: t.toISOString(),
     studentName: data.studentName,
@@ -2254,32 +1956,32 @@ function submitForm(){
   btn.disabled = true;
   btn.textContent = '제출 중…';
 
-  const rec = makeRecord(data);
-
-  // 1) 이 브라우저에 백업
-  saveLocalRecord(rec);
-
-  // 2) 구글 시트·드라이브(연결된 경우)로 전체 기록 + 서명 전송
-  if (backendUrl()){
-    apiPost({ type: 'submit', source: 'epl-consent', record: rec }).catch(() => {});
+  // 다시 누를 때(서버 저장 실패 후 재시도) 같은 접수 건으로 이어서 보낸다
+  const rec = state.pendingRecord || makeRecord(data);
+  if (!state.pendingRecord){
+    state.pendingRecord = rec;
+    // 1) 이 브라우저에 백업
+    saveLocalRecord(rec);
   }
 
-  // 3) 기존 구글폼으로 텍스트 응답 전송
-  let settled = false;
-  const fail = err => {
-    if (settled) return;
-    settled = true;
-    console.warn('[EPL] form submit error', err);
-    btn.disabled = false;
-    btn.innerHTML = '동의서 제출하기';
-    showToast('전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
-  };
-  try {
-    fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body: buildFormData(data) })
-      .then(() => { if (settled) return; settled = true; finishSubmit(rec); })
-      .catch(fail);
-    setTimeout(() => { if (!settled){ settled = true; finishSubmit(rec); } }, 12000);
-  } catch (e){ fail(e); }
+  // 2) 기존 구글폼으로 텍스트 응답 전송 (페이지당 1회만 — 재시도 시 중복 방지)
+  if (!state.formSent){
+    state.formSent = true;
+    try {
+      fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body: buildFormData(data) })
+        .catch(err => console.warn('[EPL] google form submit error', err));
+    } catch (e){ console.warn('[EPL] google form submit error', e); }
+  }
+
+  // 3) Supabase 저장 — 서버 확인(ack)이 와야 완료 화면으로
+  sbInsertSubmission(rec)
+    .then(() => { state.pendingRecord = null; finishSubmit(rec); })
+    .catch(err => {
+      console.warn('[EPL] supabase submit error', err);
+      btn.disabled = false;
+      btn.innerHTML = '동의서 다시 제출하기';
+      showToast('학원 서버에 저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+    });
 }
 
 function saveLocalRecord(rec){
@@ -2607,9 +2309,7 @@ function showAdmin(){
   $('#app').hidden = true;
   $('#adminApp').hidden = false;
   document.body.classList.add('is-admin');
-  let unlocked = false;
-  try { unlocked = sessionStorage.getItem(LS.admin) === '1'; } catch (e){}
-  if (unlocked) adminUnlocked();
+  if (adminToken()) adminUnlocked();
   else {
     $('#admLogin').hidden = false;
     $('#admMain').hidden = true;
@@ -2617,29 +2317,56 @@ function showAdmin(){
   }
 }
 
+function adminToken(){
+  try { return sessionStorage.getItem(LS.admin) || ''; } catch (e){ return ''; }
+}
+
+function adminLogout(msg){
+  const t = adminToken();
+  try { sessionStorage.removeItem(LS.admin); } catch (e){}
+  if (t) sbRpc('consent_admin_logout', { p_token: t }).catch(() => {});
+  ADMIN_ROWS = [];
+  $('#admMain').hidden = true;
+  $('#admLogin').hidden = false;
+  const err = $('#admLoginErr');
+  if (msg){ err.textContent = msg; err.hidden = false; } else err.hidden = true;
+}
+
 function adminUnlocked(){
   $('#admLogin').hidden = true;
   $('#admMain').hidden = false;
   fillConfigForm();
-  const url = backendUrl();
-  $('#cfgBackend').value = url;
-  $('#connStatus').textContent = url
-    ? '저장된 주소: ' + url
-    : '아직 연결되지 않았습니다. 연결 전에는 제출 내역이 이 브라우저에만 저장됩니다.';
+  $('#connStatus').textContent = '서버: ' + SUPABASE_URL.replace(/^https:\/\//, '');
   loadAdminRecords();
 }
 
-$('#admLoginForm').addEventListener('submit', e => {
+$('#admLoginForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const v = $('#admPassword').value.trim();
-  if (v === ADMIN_PASSWORD){
-    try { sessionStorage.setItem(LS.admin, '1'); } catch (err){}
-    $('#admLoginErr').hidden = true;
-    $('#admPassword').value = '';
+  const input = $('#admPassword');
+  const btn = $('#admLoginForm button[type="submit"]');
+  const err = $('#admLoginErr');
+  const v = input.value.trim();
+  if (!v) return;
+  btn.disabled = true;
+  err.hidden = true;
+  try {
+    const token = await sbRpc('consent_admin_login', { p_password: v });
+    if (!token){
+      err.textContent = '비밀번호가 맞지 않습니다.';
+      err.hidden = false;
+      input.select();
+      return;
+    }
+    try { sessionStorage.setItem(LS.admin, token); } catch (e2){}
+    input.value = '';
     adminUnlocked();
-  } else {
-    $('#admLoginErr').hidden = false;
-    $('#admPassword').select();
+  } catch (e2){
+    err.textContent = /locked/.test(e2.message || '')
+      ? '로그인 시도가 너무 많습니다. 10분 뒤 다시 시도해 주세요.'
+      : '서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    err.hidden = false;
+  } finally {
+    btn.disabled = false;
   }
 });
 
@@ -2657,18 +2384,20 @@ async function loadAdminRecords(){
   $('#admStatus').textContent = '불러오는 중…';
   const local = localRecords();
 
-  if (backendUrl()){
-    try {
-      const d = await apiGet({ action: 'list', key: ADMIN_PASSWORD });
-      ADMIN_ROWS = (d.records || []).map(r => Object.assign({ local: false }, r));
-      ADMIN_SOURCE = 'remote';
-      renderRecords();
-      return;
-    } catch (e){
-      ADMIN_SOURCE = 'local-fail';
-    }
-  } else {
-    ADMIN_SOURCE = 'local';
+  try {
+    const rows = await sbRpc('consent_admin_list', { p_token: adminToken() });
+    ADMIN_ROWS = (rows || []).map(r => ({
+      id: r.id, docNo: r.doc_no, submittedAt: r.created_at,
+      studentName: r.student_name, parentName: r.parent_name, parentPhone: r.parent_phone,
+      portrait: r.portrait, hasSignature: !!r.has_signature, local: false
+    }));
+    ADMIN_SOURCE = 'remote';
+    renderRecords();
+    return;
+  } catch (e){
+    if (isAuthError(e)){ adminLogout('로그인이 만료되었습니다. 다시 로그인해 주세요.'); return; }
+    console.warn('[EPL] admin list failed', e);
+    ADMIN_SOURCE = 'local-fail';
   }
 
   ADMIN_ROWS = local.map(r => ({
@@ -2692,11 +2421,9 @@ function renderRecords(){
   const empty = $('#recEmpty');
 
   if (ADMIN_SOURCE === 'remote'){
-    $('#admStatus').textContent = '구글 시트 연결됨 · 제출 ' + ADMIN_ROWS.length + '건';
+    $('#admStatus').textContent = '서버 연결됨 · 제출 ' + ADMIN_ROWS.length + '건';
   } else if (ADMIN_SOURCE === 'local-fail'){
-    $('#admStatus').textContent = '구글 시트에 연결하지 못했습니다 · 이 브라우저 저장분 ' + ADMIN_ROWS.length + '건';
-  } else {
-    $('#admStatus').textContent = '구글 시트 미연결 · 이 브라우저 저장분 ' + ADMIN_ROWS.length + '건';
+    $('#admStatus').textContent = '⚠️ 서버에 연결하지 못했습니다 · 이 브라우저 저장분 ' + ADMIN_ROWS.length + '건만 표시 중 (새로고침으로 재시도)';
   }
 
   list.innerHTML = rows.map(r => {
@@ -2736,24 +2463,21 @@ $('#recList').addEventListener('keydown', e => {
 });
 
 async function openRecord(id){
-  let rec = localRecords().filter(r => r.id === id)[0] || null;
   const row = ADMIN_ROWS.filter(r => r.id === id)[0] || {};
+  let rec = null;
 
-  if (!rec){
+  if (row.local){
+    rec = localRecords().filter(r => r.id === id)[0] || null;
+  } else {
     try {
-      const d = await apiGet({ action: 'get', id: id, key: ADMIN_PASSWORD });
-      rec = d.record;
+      rec = await sbRpc('consent_admin_get', { p_token: adminToken(), p_id: id });
     } catch (e){
+      if (isAuthError(e)){ adminLogout('로그인이 만료되었습니다. 다시 로그인해 주세요.'); return; }
       showToast('내역을 불러오지 못했습니다.');
       return;
     }
   }
-  if (!rec.signature && row.hasSignature){
-    try {
-      const s = await apiGet({ action: 'signature', id: id, key: ADMIN_PASSWORD });
-      rec.signature = s.dataUrl;
-    } catch (e){ /* 서명 이미지는 없이 열기 */ }
-  }
+  if (!rec){ showToast('내역을 불러오지 못했습니다.'); return; }
   currentRecord = rec;
   $('#modalTitle').innerHTML = esc(rec.studentName || '동의서') +
     '<span>' + esc(rec.parentName || '') + ' · ' + esc(rec.docNo || '') + '</span>';
@@ -2895,34 +2619,21 @@ async function saveConfig(){
   applyConfigToPage();
   renderAgreements();
 
-  if (!backendUrl()){
-    $('#cfgStatus').textContent = '이 브라우저에 저장했습니다. (구글 시트 미연결 → 학부모 화면에는 이 기기에서만 반영)';
-    showToast('저장했습니다.');
-    return;
-  }
-
-  $('#cfgStatus').textContent = '구글 시트에 저장하는 중…';
+  $('#cfgStatus').textContent = '서버에 저장하는 중…';
   try {
-    await apiPost({ type: 'saveConfig', key: ADMIN_PASSWORD, config: CONFIG });
+    await sbRpc('consent_admin_save_config', { p_token: adminToken(), p_config: CONFIG });
+    $('#cfgStatus').textContent = '저장했습니다 · 서버에 반영됨 (학부모 화면에 바로 적용)';
+    showToast('저장했습니다.');
   } catch (e){
-    $('#cfgStatus').textContent = '전송하지 못했습니다. 연동 주소를 확인해 주세요.';
-    return;
+    if (isAuthError(e)){
+      $('#cfgStatus').textContent = '⚠️ 로그인이 만료되어 서버에 저장하지 못했습니다. 다시 로그인 후 저장해 주세요. (이 브라우저에는 임시 저장됨)';
+      showToast('서버 저장 실패 — 다시 로그인해 주세요.');
+      adminLogout('로그인이 만료되었습니다. 다시 로그인 후 문구를 저장해 주세요.');
+      return;
+    }
+    $('#cfgStatus').textContent = '⚠️ 서버에 저장하지 못했습니다. 인터넷 연결을 확인하고 다시 [저장하기]를 눌러 주세요. (이 브라우저에는 임시 저장됨)';
+    showToast('서버 저장 실패');
   }
-
-  // 실제로 반영됐는지 원격에서 다시 읽어 확인
-  for (let attempt = 0; attempt < 3; attempt++){
-    await new Promise(r => setTimeout(r, 700));
-    try {
-      const d = await apiGet({ action: 'config' });
-      if (d.config && Number(d.config.savedAt) === Number(CONFIG.savedAt)){
-        $('#cfgStatus').textContent = '저장했습니다 · 구글 시트에 반영됨';
-        showToast('저장했습니다.');
-        return;
-      }
-    } catch (e){ /* 재시도 */ }
-  }
-  $('#cfgStatus').textContent = '전송했습니다. 시트 반영은 조금 뒤 새로고침해서 확인해 주세요.';
-  showToast('저장했습니다.');
 }
 
 $('#btnSaveConfig').addEventListener('click', saveConfig);
@@ -2935,55 +2646,23 @@ $('#btnResetConfig').addEventListener('click', () => {
   saveConfig();
 });
 
-/* ---------- 탭3 : 연동 ---------- */
-$('#btnSaveBackend').addEventListener('click', () => {
-  const url = $('#cfgBackend').value.trim();
-  if (url && !/^https:\/\/script\.google\.com\//.test(url)){
-    $('#connStatus').textContent = 'Apps Script 주소(https://script.google.com/…)를 붙여넣어 주세요.';
-    return;
-  }
-  setBackendUrl(url);
-  $('#connStatus').textContent = url ? '주소를 저장했습니다. [연결 테스트]로 확인해 보세요.' : '연동을 해제했습니다. 이 브라우저에만 저장됩니다.';
-  loadAdminRecords();
-});
-
+/* ---------- 탭3 : 서버 연결 ---------- */
 $('#btnTestBackend').addEventListener('click', async () => {
-  const typed = $('#cfgBackend').value.trim();
-  if (typed) setBackendUrl(typed);
-  if (!backendUrl()){ $('#connStatus').textContent = '주소를 먼저 입력해 주세요.'; return; }
   $('#connStatus').textContent = '연결 확인 중…';
   try {
-    const d = await apiGet({ action: 'ping' });
-    setBackendUrl(backendUrl());
-    $('#connStatus').textContent = '연결됨 · ' + (d.sheet || '제출내역') + ' 시트 · 제출 ' + (d.count || 0) + '건';
+    const rows = await sbRpc('consent_admin_list', { p_token: adminToken() });
+    $('#connStatus').textContent = '연결됨 · 제출 ' + (rows || []).length + '건 · ' + SUPABASE_URL.replace(/^https:\/\//, '');
     loadAdminRecords();
   } catch (e){
-    $('#connStatus').textContent = '연결하지 못했습니다. 배포 설정(액세스: 모든 사용자)과 주소를 확인해 주세요.';
+    if (isAuthError(e)){ adminLogout('로그인이 만료되었습니다. 다시 로그인해 주세요.'); return; }
+    $('#connStatus').textContent = '⚠️ 연결하지 못했습니다: ' + (e.message || e);
   }
 });
 
-$('#btnCopyCode').addEventListener('click', async () => {
-  const code = ($('#appsScriptCode').textContent || '').trim();
-  const el = $('#copyStatus');
-  try {
-    await navigator.clipboard.writeText(code);
-    el.textContent = '복사했습니다. Apps Script 편집기에 붙여넣으세요.';
-  } catch (e){
-    const ta = document.createElement('textarea');
-    ta.value = code;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch (err){ ok = false; }
-    ta.remove();
-    el.textContent = ok ? '복사했습니다. Apps Script 편집기에 붙여넣으세요.' : '복사가 막혔습니다. 코드를 길게 눌러 직접 복사해 주세요.';
-  }
-});
+$('#btnLogout').addEventListener('click', () => adminLogout());
 
 $('#btnClearLocal').addEventListener('click', () => {
-  if (!confirm('이 브라우저에 저장된 제출 내역을 모두 지울까요?\n(구글 시트에 저장된 내역은 그대로 남습니다)')) return;
+  if (!confirm('이 브라우저에 저장된 제출 내역을 모두 지울까요?\n(서버에 저장된 내역은 그대로 남습니다)')) return;
   try { localStorage.removeItem(LS.records); } catch (e){}
   $('#clearStatus').textContent = '이 브라우저의 저장 내역을 지웠습니다.';
   loadAdminRecords();
