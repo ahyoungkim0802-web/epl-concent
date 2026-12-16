@@ -154,3 +154,40 @@ grant execute on function public.consent_admin_list(text)               to anon,
 grant execute on function public.consent_admin_get(text, uuid)          to anon, authenticated;
 grant execute on function public.consent_admin_save_config(text, jsonb) to anon, authenticated;
 grant execute on function public.consent_admin_logout(text)             to anon, authenticated;
+
+-- ---------- 관리자 비밀번호 변경 (2026-12-16 추가) ----------
+-- 현재 비밀번호 확인 → 새 비밀번호 bcrypt 저장 → 지금 세션만 남기고 다른 관리자 세션 모두 로그아웃
+create or replace function public.consent_admin_change_password(p_token text, p_current text, p_new text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare v_hash text;
+begin
+  perform consent_private.require_admin(p_token);
+  select pw_hash into v_hash from consent_private.admin_secret where id = 1;
+  if v_hash is null or extensions.crypt(coalesce(p_current, ''), v_hash) <> v_hash then
+    perform pg_sleep(0.8);
+    return false;
+  end if;
+  if p_new is null or char_length(p_new) < 8 or char_length(p_new) > 72 then
+    raise exception 'weak password' using errcode = '22023';
+  end if;
+  update consent_private.admin_secret
+     set pw_hash = extensions.crypt(p_new, extensions.gen_salt('bf', 10))
+   where id = 1;
+  delete from consent_private.admin_sessions where token <> p_token;
+  return true;
+end $$;
+
+revoke all on function public.consent_admin_change_password(text, text, text) from public;
+grant execute on function public.consent_admin_change_password(text, text, text) to anon, authenticated;
+
+-- ---------- 관리자 제출 내역 삭제 (2026-12-16 추가) ----------
+create or replace function public.consent_admin_delete(p_token text, p_id uuid)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  perform consent_private.require_admin(p_token);
+  delete from public.consent_submissions where id = p_id;
+  return found;
+end $$;
+
+revoke all on function public.consent_admin_delete(text, uuid) from public;
+grant execute on function public.consent_admin_delete(text, uuid) to anon, authenticated;

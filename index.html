@@ -677,6 +677,10 @@ body.is-admin .toast{bottom:28px;}
   background:#fff;
 }
 .adm-modal-foot .btn{font-size:13.5px;padding:12px 16px;flex:1;}
+.adm-modal-foot .btn-del{flex:0 0 auto;width:auto;min-width:72px;color:var(--alert);border-color:#E2C6C0;}
+.adm-modal-foot .btn-del:hover{border-color:var(--alert);}
+.adm-pw input{margin-bottom:12px;}
+.adm-pw .adm-label{margin-top:4px;}
 
 /* 서명본 미리보기 (화면용 · 인쇄용 .p-* 클래스 재사용) */
 .preview-doc{
@@ -1055,7 +1059,7 @@ body.is-admin .toast{bottom:28px;}
           <ul class="rec-list" id="recList"></ul>
           <div class="adm-empty" id="recEmpty" hidden></div>
         </div>
-        <p class="adm-note">내역을 누르면 보호자 자필서명이 들어간 동의서가 열리고, 그 화면에서 <b>PDF 저장·인쇄</b>와 <b>서명된 동의서 PNG 저장</b>을 할 수 있습니다.</p>
+        <p class="adm-note">내역을 누르면 보호자 자필서명이 들어간 동의서가 열리고, 그 화면에서 <b>PDF 저장·인쇄</b>, <b>서명된 동의서 PNG 저장</b>, <b>삭제</b>를 할 수 있습니다.</p>
       </section>
 
       <!-- ---------- TAB 2 : 내용 수정 ---------- -->
@@ -1119,6 +1123,21 @@ body.is-admin .toast{bottom:28px;}
         </div>
 
         <div class="adm-card">
+          <h2>관리자 비밀번호 변경</h2>
+          <p class="adm-help">비밀번호는 서버에 암호화되어 저장됩니다. 바꾸면 다른 기기에 로그인된 관리자 화면은 모두 로그아웃됩니다.</p>
+          <form class="adm-pw" id="pwForm" autocomplete="off">
+            <label class="adm-label" for="pwCurrent">현재 비밀번호</label>
+            <input type="password" id="pwCurrent" autocomplete="current-password">
+            <label class="adm-label" for="pwNew">새 비밀번호 (8자 이상)</label>
+            <input type="password" id="pwNew" autocomplete="new-password">
+            <label class="adm-label" for="pwNew2">새 비밀번호 확인</label>
+            <input type="password" id="pwNew2" autocomplete="new-password">
+            <button type="submit" class="btn-mini" id="btnPwChange">비밀번호 변경</button>
+          </form>
+          <p class="adm-status" id="pwStatus"></p>
+        </div>
+
+        <div class="adm-card">
           <h2>이 브라우저에 저장된 내역</h2>
           <p class="adm-help">이 기기에서 제출한 동의서는 만일을 대비해 이 브라우저에도 백업됩니다. 필요 없으면 지우세요.</p>
           <button type="button" class="btn-mini danger" id="btnClearLocal">브라우저 저장 내역 모두 지우기</button>
@@ -1141,6 +1160,7 @@ body.is-admin .toast{bottom:28px;}
     <div class="adm-modal-foot">
       <button type="button" class="btn btn-primary" id="btnAdminPrint">서명된 동의서 PDF 저장 / 인쇄</button>
       <button type="button" class="btn btn-outline" id="btnAdminPng">서명된 동의서 PNG 저장</button>
+      <button type="button" class="btn btn-outline btn-del" id="btnAdminDelete">삭제</button>
     </div>
   </div>
 </div>
@@ -2477,6 +2497,37 @@ function loadHtml2Canvas(){
   return loadHtml2Canvas._p;
 }
 
+$('#btnAdminDelete').addEventListener('click', async () => {
+  if (!currentRecord) return;
+  const rec = currentRecord;
+  const row = ADMIN_ROWS.filter(r => r.id === rec.id)[0] || {};
+  const msg = '[' + (rec.studentName || '이름 없음') + '] 학생의 동의서를 삭제할까요?\n' +
+    '보호자 ' + (rec.parentName || '-') + ' · ' + formatKoDateTime(toDate(rec.submittedAt)) + '\n\n' +
+    '삭제하면 서버에서 완전히 지워지고 되돌릴 수 없습니다.\n(구글폼 응답 시트의 기록은 따로 지워야 합니다)';
+  if (!confirm(msg)) return;
+  const btn = $('#btnAdminDelete');
+  btn.disabled = true;
+  try {
+    if (row.local){
+      const arr = localRecords().filter(r => r.id !== rec.id);
+      try { localStorage.setItem(LS.records, JSON.stringify(arr)); } catch (e){}
+    } else {
+      const ok = await sbRpc('consent_admin_delete', { p_token: adminToken(), p_id: rec.id });
+      if (ok !== true){ showToast('이미 삭제되었거나 찾을 수 없는 내역입니다.'); }
+    }
+    ADMIN_ROWS = ADMIN_ROWS.filter(r => r.id !== rec.id);
+    currentRecord = null;
+    closeModal();
+    renderRecords();
+    showToast('삭제했습니다.');
+  } catch (e){
+    if (isAuthError(e)){ closeModal(); adminLogout('로그인이 만료되었습니다. 다시 로그인 후 삭제해 주세요.'); return; }
+    showToast('삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 $('#btnAdminPng').addEventListener('click', async () => {
   if (!currentRecord) return;
   const btn = $('#btnAdminPng');
@@ -2654,6 +2705,35 @@ $('#btnTestBackend').addEventListener('click', async () => {
 });
 
 $('#btnLogout').addEventListener('click', () => adminLogout());
+
+$('#pwForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const cur = $('#pwCurrent').value, nw = $('#pwNew').value, nw2 = $('#pwNew2').value;
+  const st = $('#pwStatus');
+  if (!cur || !nw){ st.textContent = '현재 비밀번호와 새 비밀번호를 입력해 주세요.'; return; }
+  if (nw.length < 8){ st.textContent = '새 비밀번호는 8자 이상이어야 합니다.'; return; }
+  if (nw !== nw2){ st.textContent = '새 비밀번호 확인이 일치하지 않습니다.'; return; }
+  if (nw === cur){ st.textContent = '현재 비밀번호와 다른 비밀번호를 입력해 주세요.'; return; }
+  const btn = $('#btnPwChange');
+  btn.disabled = true;
+  st.textContent = '변경하는 중…';
+  try {
+    const ok = await sbRpc('consent_admin_change_password', { p_token: adminToken(), p_current: cur, p_new: nw });
+    if (ok === true){
+      $('#pwCurrent').value = $('#pwNew').value = $('#pwNew2').value = '';
+      st.textContent = '✅ 비밀번호를 변경했습니다. 다음 로그인부터 새 비밀번호를 쓰세요.';
+      showToast('비밀번호를 변경했습니다.');
+    } else {
+      st.textContent = '현재 비밀번호가 맞지 않습니다.';
+      $('#pwCurrent').select();
+    }
+  } catch (err){
+    if (isAuthError(err)){ adminLogout('로그인이 만료되었습니다. 다시 로그인 후 변경해 주세요.'); return; }
+    st.textContent = '⚠️ 변경하지 못했습니다: ' + (err.message || err);
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 $('#btnClearLocal').addEventListener('click', () => {
   if (!confirm('이 브라우저에 저장된 제출 내역을 모두 지울까요?\n(서버에 저장된 내역은 그대로 남습니다)')) return;
