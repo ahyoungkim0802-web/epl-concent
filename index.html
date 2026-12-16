@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1A2744">
-<meta name="description" content="EPL영어학원 동백 제1캠퍼스 2026 신규생 정보 및 개인정보 동의서 — 자필 전자서명으로 작성하는 온라인 동의서">
-<title>[동백 제1캠퍼스] 2026 신규생 정보 및 개인정보 동의서 · EPL영어학원</title>
+<meta name="description" content="EPL영어학원 2026 신규생 정보 및 개인정보 동의서 — 자필 전자서명으로 작성하는 온라인 동의서">
+<title>EPL영어학원</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* ============================================================
@@ -794,7 +794,7 @@ body.is-admin .toast{bottom:28px;}
     <div class="bar">
       <div class="brand">
         <span class="brand-mark">EPL</span>
-        <span class="brand-sub"><span class="only-wide">ENGLISH ACADEMY · </span>동백 제1캠퍼스</span>
+        <span class="brand-sub">영어학원</span>
       </div>
       <span class="brand-note" id="badgeText">2026 신규생 등록</span>
     </div>
@@ -997,7 +997,7 @@ body.is-admin .toast{bottom:28px;}
   </main>
 
   <footer class="site-footer">
-    <b>EPL영어학원 동백 제1캠퍼스</b><br>
+    <b>EPL영어학원</b><br>
     본 동의서는 보호자의 자필 전자서명으로 작성되며, 서명 시점의 내용이 그대로 기록됩니다.<br>
     개인정보는 학원 등록 및 원생 관리 목적으로만 사용하고, 목적 달성 후 파기합니다.<br>
     <a class="admin-link" href="?admin=1" id="adminLink">관리자</a>
@@ -1459,7 +1459,7 @@ function applyConfigToPage(){
   $('#titleMain').textContent = CONFIG.titleMain;
   $('#titleSub').textContent = CONFIG.titleSub;
   $('#introText').textContent = CONFIG.intro;
-  document.title = '[' + CONFIG.titleMain + ' ' + CONFIG.titleSub + '] EPL영어학원';
+  document.title = 'EPL영어학원';
 }
 
 /* =========================================================================
@@ -1923,7 +1923,7 @@ function buildFormData(data){
 
 function makeRecord(data){
   const t = data.signedAt;
-  const docNo = 'EPL-DB1-' + t.getFullYear() + pad2(t.getMonth() + 1) + pad2(t.getDate()) + '-' + pad2(t.getHours()) + pad2(t.getMinutes());
+  const docNo = 'EPL-' + t.getFullYear() + pad2(t.getMonth() + 1) + pad2(t.getDate()) + '-' + pad2(t.getHours()) + pad2(t.getMinutes());
   return {
     id: uuid4(),
     docNo: docNo,
@@ -2137,7 +2137,7 @@ function renderSignaturePng(opts){
     c.fillStyle = '#7D7B73';
     c.font = '400 21px "Pretendard Variable", Pretendard, -apple-system, sans-serif';
     c.textAlign = 'left';
-    c.fillText('EPL영어학원 동백 제1캠퍼스 · ' + formatKoDate(now), padX, H + 52);
+    c.fillText('EPL영어학원 · ' + formatKoDate(now), padX, H + 52);
 
     c.fillStyle = '#1A2744';
     c.font = '600 23px "Pretendard Variable", Pretendard, -apple-system, sans-serif';
@@ -2177,7 +2177,7 @@ function downloadDataUrl(dataUrl, filename){
 function contractHtml(rec){
   const d = rec || {};
   const t = toDate(d.submittedAt);
-  const docNo = d.docNo || ('EPL-DB1-' + t.getFullYear() + pad2(t.getMonth() + 1) + pad2(t.getDate()) + '-' + pad2(t.getHours()) + pad2(t.getMinutes()));
+  const docNo = d.docNo || ('EPL-' + t.getFullYear() + pad2(t.getMonth() + 1) + pad2(t.getDate()) + '-' + pad2(t.getHours()) + pad2(t.getMinutes()));
   const sig = d.signature || '';
 
   const rows = [
@@ -2209,11 +2209,11 @@ function contractHtml(rec){
 
   return '' +
     '<div class="p-head">' +
-      '<div class="p-brand">EPL ENGLISH ACADEMY<span>동백 제1캠퍼스 · ' + esc(CONFIG.badge) + '</span></div>' +
+      '<div class="p-brand">EPL영어학원<span>' + esc(CONFIG.badge) + '</span></div>' +
       '<div class="p-docno">문서번호 <b>' + esc(docNo) + '</b><br>접수 일시 ' + esc(formatKoDateTime(t)) + '</div>' +
     '</div>' +
     '<h1 class="p-title">' + esc(titleText) + '</h1>' +
-    '<p class="p-lede">본 동의서는 EPL영어학원 동백 제1캠퍼스 신규 등록을 위해 보호자가 직접 작성·서명한 전자 동의서입니다. 서명 시점에 확인한 조항과 내용이 그대로 기록됩니다.</p>' +
+    '<p class="p-lede">본 동의서는 EPL영어학원 신규 등록을 위해 보호자가 직접 작성·서명한 전자 동의서입니다. 서명 시점에 확인한 조항과 내용이 그대로 기록됩니다.</p>' +
 
     '<h2 class="p-h2">1. 학생 및 보호자 정보</h2>' +
     '<table class="p-table">' + infoRows +
@@ -2240,7 +2240,7 @@ function contractHtml(rec){
       '<div class="img-box">' + (sig ? '<img src="' + sig + '" alt="보호자 서명">' : '<span style="font-size:9pt;color:#A63D2F">서명 이미지 없음</span>') + '</div>' +
       '<div class="who"><span>보호자 성명 <b>' + esc(d.parentName) + '</b></span><span>서명일 <b>' + esc(formatKoDate(t)) + '</b></span></div>' +
     '</div>' +
-    '<p class="p-foot">본 동의서는 전자서명으로 작성되었으며, 제출 시점의 작성 내용과 서명 이미지가 함께 보관됩니다. 개인정보는 학원 등록 및 원생 관리 목적으로만 이용하고, 보유 기간 경과 후 파기합니다. 문의: EPL영어학원 동백 제1캠퍼스.</p>';
+    '<p class="p-foot">본 동의서는 전자서명으로 작성되었으며, 제출 시점의 작성 내용과 서명 이미지가 함께 보관됩니다. 개인정보는 학원 등록 및 원생 관리 목적으로만 이용하고, 보유 기간 경과 후 파기합니다. 문의: EPL영어학원.</p>';
 }
 
 function buildPrintDoc(rec){
