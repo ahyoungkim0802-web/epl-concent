@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* ============================================================
-   EPL영어학원 · 신규생 전자동의서
+   EPL영어학원 · 신규생 전자동의서 (+ 관리자 페이지)
    Palette: Deep Navy / Warm Cream / White / Warm line
    ============================================================ */
 :root{
@@ -47,7 +47,9 @@ body{
   text-rendering:optimizeLegibility;
   padding-bottom:132px;
 }
+[hidden]{display:none !important;}
 body.is-done{padding-bottom:40px;}
+body.is-admin{padding-bottom:0;background:var(--cream-deep);}
 h1,h2,h3,p,ul,ol,li{margin:0;padding:0;}
 ul,ol{list-style:none;}
 button{font:inherit;color:inherit;}
@@ -110,7 +112,7 @@ a{color:inherit;}
 .hero h1 .line{display:block;}
 .hero .lede{
   margin-top:16px;font-size:14px;line-height:1.78;color:var(--ink-soft);
-  max-width:34em;
+  max-width:34em;white-space:pre-line;
 }
 .hero-meta{
   display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;
@@ -192,7 +194,7 @@ a{color:inherit;}
   font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:9px;letter-spacing:-.01em;
 }
 .hint.tight{margin-bottom:8px;}
-input[type="text"],input[type="tel"],input[type="date"],input[type="number"],textarea{
+input[type="text"],input[type="tel"],input[type="date"],input[type="number"],input[type="url"],input[type="password"],textarea{
   width:100%;
   font:inherit;font-size:16px;
   color:var(--ink);
@@ -240,26 +242,6 @@ input[type="date"]{min-height:50px;}
   box-shadow:0 6px 16px -10px rgba(26,39,68,.8);
 }
 .segmented input:focus-visible + .seg{box-shadow:0 0 0 3px rgba(26,39,68,.16);}
-
-/* option cards (shuttle) */
-.option-cards{display:grid;gap:10px;}
-.option-card{position:relative;cursor:pointer;display:block;}
-.option-card input{position:absolute;opacity:0;width:1px;height:1px;}
-.option-card .oc{
-  display:flex;align-items:center;gap:12px;
-  border:1px solid var(--line-strong);border-radius:var(--radius-sm);
-  padding:15px 16px;background:#fff;transition:all .18s;
-}
-.option-card .dot{
-  flex:none;width:17px;height:17px;border-radius:99px;
-  border:1.5px solid var(--line-strong);position:relative;transition:all .18s;
-}
-.option-card .oc-text{font-size:14.5px;font-weight:600;color:var(--navy-70);}
-.option-card .oc-note{display:block;font-size:11.5px;font-weight:400;color:var(--muted);margin-top:3px;}
-.option-card input:checked + .oc{border-color:var(--navy);background:#F7F8FB;box-shadow:0 0 0 1px var(--navy) inset;}
-.option-card input:checked + .oc .dot{border-color:var(--navy);background:var(--navy);box-shadow:inset 0 0 0 3.5px #fff;}
-.option-card input:checked + .oc .oc-text{color:var(--navy);}
-.option-card input:focus-visible + .oc{box-shadow:0 0 0 3px rgba(26,39,68,.16);}
 
 /* ---------- clause cards ---------- */
 .clause{
@@ -472,15 +454,19 @@ input[type="date"]{min-height:50px;}
 .summary dl{display:grid;grid-template-columns:74px 1fr;row-gap:9px;column-gap:12px;}
 .summary dt{font-size:12.5px;color:var(--muted);}
 .summary dd{font-size:13px;color:var(--navy);font-weight:600;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;}
-.signed-box{
-  margin-top:22px;border:1px solid var(--line);border-radius:var(--radius-sm);
-  background:var(--cream);padding:16px;text-align:center;
+.sign-done{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  margin-top:22px;padding:13px 14px;
+  border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--cream);
+  font-size:12.5px;color:var(--ink-soft);
 }
-.signed-box img{max-width:100%;height:auto;display:block;margin:0 auto;}
-.signed-box .cap{
-  margin-top:10px;font-size:11.5px;color:var(--muted);
+.sign-done .sd-check{
+  flex:none;width:19px;height:19px;border-radius:99px;background:var(--ok);color:#fff;
+  font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;
 }
-.done-actions{display:grid;gap:10px;margin-top:22px;}
+.sign-done b{color:var(--navy);font-weight:600;}
+.sign-done .sd-date{color:var(--muted);margin-left:6px;}
+.sign-done .sd-date::before{content:"·";margin-right:6px;color:var(--line-strong);}
 .done-note{
   margin-top:16px;font-size:11.5px;color:var(--muted);line-height:1.7;
 }
@@ -498,6 +484,7 @@ input[type="date"]{min-height:50px;}
   max-width:calc(100% - 40px);text-align:center;box-shadow:0 12px 30px -14px rgba(26,39,68,.9);
 }
 .toast.is-on{opacity:1;transform:translate(-50%,0);}
+body.is-admin .toast{bottom:28px;}
 
 /* ---------- footer ---------- */
 .site-footer{
@@ -506,6 +493,11 @@ input[type="date"]{min-height:50px;}
   font-size:11px;line-height:1.9;color:var(--muted);letter-spacing:-.01em;
 }
 .site-footer b{color:var(--navy-70);font-weight:600;}
+.admin-link{
+  display:inline-block;margin-top:10px;font-size:10.5px;letter-spacing:.06em;
+  color:#A7A399;text-decoration:none;border-bottom:1px solid transparent;
+}
+.admin-link:hover{color:var(--navy-40);border-bottom-color:var(--line-strong);}
 
 /* ---------- step panels ---------- */
 .step-panel{display:none;}
@@ -515,14 +507,235 @@ input[type="date"]{min-height:50px;}
   *{animation:none !important;transition:none !important;}
 }
 
+/* ============================================================
+   관리자 페이지
+   ============================================================ */
+.admin{min-height:100vh;}
+.adm-header{background:var(--navy);color:#fff;padding:11px 20px;}
+.adm-header-inner{
+  max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.adm-brand{font-weight:800;font-size:14px;letter-spacing:.16em;}
+.adm-brand span{
+  font-weight:500;font-size:11.5px;letter-spacing:.02em;color:rgba(255,255,255,.66);
+  margin-left:9px;
+}
+.adm-exit{font-size:11.5px;color:rgba(255,255,255,.72);text-decoration:none;}
+.adm-exit:hover{color:#fff;}
+.adm-shell{max-width:1040px;margin:0 auto;padding:26px 20px 72px;}
+
+/* login */
+.adm-login{
+  max-width:392px;margin:56px auto 0;background:#fff;border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 26px 26px;
+}
+.adm-login h1{font-size:19px;font-weight:700;letter-spacing:-.02em;}
+.adm-login-sub{margin-top:8px;font-size:12.5px;color:var(--muted);line-height:1.7;}
+.adm-login form{margin-top:20px;}
+.adm-label{
+  display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;
+  color:var(--navy-70);margin-bottom:7px;
+}
+.adm-login input{margin-bottom:14px;}
+.adm-login-btn{width:100%;}
+.adm-err{margin:-6px 0 12px;font-size:12px;color:var(--alert);}
+
+/* tabs */
+.adm-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px;}
+.adm-tabs{display:flex;gap:7px;flex-wrap:wrap;}
+.adm-tab{
+  border:1px solid var(--line-strong);background:#fff;border-radius:99px;
+  font-size:12.5px;font-weight:600;color:var(--navy-70);
+  padding:9px 15px;cursor:pointer;transition:all .16s;letter-spacing:-.01em;
+}
+.adm-tab:hover{border-color:var(--navy-40);}
+.adm-tab.is-on{background:var(--navy);border-color:var(--navy);color:#fff;}
+
+/* cards */
+.adm-card{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:22px 22px 24px;margin-bottom:16px;
+}
+.adm-card h2{font-size:15px;font-weight:700;letter-spacing:-.02em;}
+.adm-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px;}
+.adm-card-actions{display:flex;gap:7px;flex:none;}
+.adm-status{font-size:11.5px;color:var(--muted);margin-top:5px;}
+.adm-help{font-size:12px;color:var(--muted);line-height:1.75;margin:8px 0 14px;}
+.adm-note{font-size:11.5px;color:var(--muted);line-height:1.7;padding:0 4px;}
+.adm-empty{
+  text-align:center;font-size:12.5px;color:var(--muted);line-height:1.8;
+  padding:34px 10px;border:1px dashed var(--line-strong);border-radius:var(--radius-sm);background:var(--cream);
+}
+.btn-mini{
+  border:1px solid var(--line-strong);background:#fff;border-radius:8px;
+  font-size:12px;font-weight:600;color:var(--navy-70);
+  padding:7px 12px;cursor:pointer;white-space:nowrap;transition:all .16s;
+}
+.btn-mini:hover{border-color:var(--navy);color:var(--navy);}
+.btn-mini.danger{color:var(--alert);border-color:#E2C6C0;}
+.btn-mini.danger:hover{background:#FDF7F5;border-color:var(--alert);}
+.btn-mini[disabled]{opacity:.4;cursor:default;}
+
+/* search */
+.adm-search{margin-bottom:14px;}
+.adm-search input{font-size:14px;padding:11px 13px;}
+
+/* record list */
+.rec-list{display:grid;gap:8px;}
+.rec-item{
+  display:flex;align-items:center;gap:14px;
+  border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:13px 15px;cursor:pointer;background:#fff;
+  transition:all .16s;
+}
+.rec-item:hover{border-color:var(--navy-40);background:#FBFAF6;box-shadow:0 6px 18px -14px rgba(26,39,68,.6);}
+.rec-main{flex:1;min-width:0;}
+.rec-name{font-size:14px;font-weight:700;color:var(--navy);letter-spacing:-.01em;}
+.rec-name .rec-sub{font-weight:500;font-size:12px;color:var(--muted);margin-left:7px;}
+.rec-meta{font-size:11.5px;color:var(--muted);margin-top:3px;}
+.rec-tag{
+  flex:none;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+  border-radius:99px;padding:3px 9px;
+  background:#F2F5F2;color:var(--ok);border:1px solid #D8E2DA;
+}
+.rec-tag.none{background:#FDF7F5;color:var(--alert);border-color:#E2C6C0;}
+.rec-go{flex:none;font-size:11.5px;color:var(--navy-40);}
+
+/* config editor */
+.adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:12px;}
+.adm-grid label,.adm-block{display:block;font-size:11.5px;font-weight:700;letter-spacing:.05em;color:var(--navy-70);margin-bottom:6px;}
+.adm-grid input{font-size:14px;padding:10px 12px;}
+.adm-block{margin-top:16px;}
+.adm-block input[type="text"]{font-size:14px;padding:11px 13px;}
+.adm-block textarea{font-size:13.5px;padding:11px 13px;min-height:96px;line-height:1.75;}
+.clause-edit{
+  border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:14px 15px 6px;margin-bottom:10px;background:#FCFBF8;
+}
+.ce-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;}
+.ce-no{font-size:10.5px;font-weight:800;color:var(--brass);letter-spacing:.08em;}
+.ce-title{
+  flex:1;min-width:0;font-size:12.5px;font-weight:600;color:var(--navy);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ce-btns{display:flex;gap:5px;flex:none;}
+.ce-btns button{
+  border:1px solid var(--line-strong);background:#fff;border-radius:6px;
+  font-size:11.5px;color:var(--navy-70);padding:4px 9px;cursor:pointer;
+}
+.ce-btns button:hover{border-color:var(--navy);color:var(--navy);}
+.ce-btns button[disabled]{opacity:.35;cursor:default;}
+.ce-btns .danger{color:var(--alert);border-color:#E2C6C0;}
+.clause-edit .adm-label{margin-top:9px;}
+.clause-edit input{font-size:13.5px;padding:10px 12px;}
+.clause-edit textarea{font-size:13px;padding:10px 12px;line-height:1.75;}
+.adm-save-bar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  position:sticky;bottom:0;background:var(--cream-deep);
+  padding:14px 2px;border-top:1px solid var(--line);margin-top:6px;
+}
+.adm-save-bar .btn{flex:none;padding:12px 22px;font-size:14px;}
+.adm-save-bar .btn-outline{width:auto;padding:12px 18px;}
+.adm-save-status{font-size:11.5px;color:var(--muted);}
+
+/* connect */
+.adm-url-row{display:flex;gap:8px;flex-wrap:wrap;}
+.adm-url-row input{flex:1;min-width:240px;font-size:13px;padding:11px 13px;}
+.adm-steps{margin:16px 0 4px;display:grid;gap:9px;counter-reset:none;}
+.adm-steps li{
+  font-size:12.5px;line-height:1.75;color:var(--ink-soft);
+  padding:11px 14px;border-left:2px solid var(--brass-soft);background:var(--cream);
+  border-radius:0 8px 8px 0;
+}
+.adm-steps b{color:var(--brass);}
+.adm-code-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;}
+
+/* modal */
+.adm-modal{
+  position:fixed;inset:0;z-index:90;background:rgba(20,28,48,.62);
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:26px 16px;overflow:auto;
+}
+.adm-modal-inner{
+  width:100%;max-width:820px;background:#fff;border-radius:12px;
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.6);display:flex;flex-direction:column;
+  max-height:calc(100vh - 52px);
+}
+.adm-modal-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 18px;border-bottom:1px solid var(--line);flex:none;
+}
+.adm-modal-title{font-size:13px;font-weight:700;color:var(--navy);letter-spacing:-.01em;}
+.adm-modal-title span{font-weight:500;color:var(--muted);margin-left:8px;font-size:11.5px;}
+.adm-modal-x{
+  border:1px solid var(--line-strong);background:#fff;border-radius:8px;
+  font-size:11.5px;color:var(--navy-70);padding:6px 11px;cursor:pointer;
+}
+.adm-modal-body{padding:18px;overflow:auto;background:var(--cream-deep);flex:1;}
+.adm-modal-foot{
+  display:flex;gap:9px;padding:13px 18px;border-top:1px solid var(--line);flex:none;
+  background:#fff;
+}
+.adm-modal-foot .btn{font-size:13.5px;padding:12px 16px;flex:1;}
+
+/* 서명본 미리보기 (화면용 · 인쇄용 .p-* 클래스 재사용) */
+.preview-doc{
+  background:#fff;color:var(--ink);padding:34px 36px 30px;
+  border:1px solid var(--line);border-radius:8px;font-size:12px;line-height:1.65;
+  max-width:740px;margin:0 auto;
+}
+.preview-doc .p-head{display:flex;justify-content:space-between;align-items:flex-end;
+  border-bottom:1.5px solid var(--navy);padding-bottom:10px;margin-bottom:18px;}
+.preview-doc .p-brand{font-size:16px;font-weight:800;letter-spacing:.16em;}
+.preview-doc .p-brand span{display:block;font-size:10px;font-weight:500;letter-spacing:.06em;color:var(--navy-40);margin-top:3px;}
+.preview-doc .p-docno{font-size:10px;color:var(--navy-40);text-align:right;line-height:1.6;white-space:nowrap;}
+.preview-doc .p-docno b{font-weight:600;color:var(--navy);}
+.preview-doc .p-title{font-size:20px;font-weight:700;letter-spacing:-.02em;margin:0 0 7px;}
+.preview-doc .p-lede{font-size:11px;color:var(--navy-40);line-height:1.7;margin:0 0 16px;}
+.preview-doc .p-h2{font-size:13px;font-weight:700;margin:19px 0 8px;padding-bottom:5px;
+  border-bottom:1px solid var(--line);letter-spacing:-.01em;}
+.preview-doc .p-table{width:100%;border-collapse:collapse;font-size:11.5px;}
+.preview-doc .p-table th,.preview-doc .p-table td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top;}
+.preview-doc .p-table th{width:27%;background:#F7F6F1;font-weight:600;color:var(--navy-70);font-size:11px;}
+.preview-doc .p-table td{color:var(--navy);}
+.preview-doc .p-clause{margin-bottom:11px;}
+.preview-doc .p-clause h3{font-size:12px;font-weight:700;margin:0 0 4px;}
+.preview-doc .p-clause h3 .n{color:var(--brass);font-weight:800;margin-right:5px;}
+.preview-doc .p-clause p{font-size:11px;line-height:1.66;color:var(--ink-soft);margin:0;white-space:pre-line;}
+.preview-doc .p-agree{font-size:11px;color:var(--navy);margin-top:4px;font-weight:600;}
+.preview-doc .p-agree .box{margin-right:4px;}
+.preview-doc .p-sign{margin-top:15px;border:1px solid var(--line);padding:14px 16px;background:#FCFBF7;}
+.preview-doc .p-sign .line{font-size:12px;font-weight:600;margin:0 0 10px;line-height:1.7;}
+.preview-doc .p-sign .img-box{height:110px;display:flex;align-items:flex-end;border-bottom:1px solid var(--line-strong);}
+.preview-doc .p-sign .img-box img{max-height:108px;max-width:100%;}
+.preview-doc .p-sign .who{display:flex;justify-content:space-between;font-size:11.5px;margin-top:8px;color:var(--navy);}
+.preview-doc .p-sign .who b{font-weight:700;}
+.preview-doc .p-foot{margin-top:13px;font-size:10px;color:var(--muted);line-height:1.7;
+  border-top:1px solid var(--line);padding-top:8px;}
+
+@media (max-width:760px){
+  .adm-grid{grid-template-columns:1fr;}
+  .adm-shell{padding:20px 14px 60px;}
+  .adm-card{padding:18px 16px 20px;}
+  .preview-doc{padding:22px 18px;}
+  .adm-modal{padding:12px 8px;}
+  .adm-modal-inner{max-height:calc(100vh - 24px);}
+  .adm-modal-foot{flex-direction:column;}
+  .adm-toolbar{flex-direction:column;align-items:stretch;}
+}
+@media (max-width:560px){
+  .preview-doc .p-head{flex-direction:column;align-items:flex-start;gap:7px;}
+  .preview-doc .p-docno{text-align:left;white-space:normal;}
+}
+
 /* ---------- print document ---------- */
 .print-doc{display:none;}
 
 @media print{
   @page{size:A4;margin:14mm 14mm 12mm;}
-  html,body{background:#fff !important;padding:0 !important;margin:0 !important;}
+  html,body{background:#fff !important;padding:0 !important;margin:0 !important;overflow:visible !important;height:auto !important;}
   body{font-size:10pt;}
-  .app,.toast{display:none !important;}
+  .app,.admin,.adm-modal,.toast{display:none !important;}
   .print-doc{display:block !important;color:#1A2744;}
   .p-head{display:flex;justify-content:space-between;align-items:flex-end;
     border-bottom:1.5pt solid #1A2744;padding-bottom:6pt;margin-bottom:14pt;}
@@ -583,7 +796,7 @@ input[type="date"]{min-height:50px;}
         <span class="brand-mark">EPL</span>
         <span class="brand-sub"><span class="only-wide">ENGLISH ACADEMY · </span>동백 제1캠퍼스</span>
       </div>
-      <span class="brand-note">2026 신규생 등록</span>
+      <span class="brand-note" id="badgeText">2026 신규생 등록</span>
     </div>
   </header>
 
@@ -591,29 +804,24 @@ input[type="date"]{min-height:50px;}
 
     <section class="hero" aria-labelledby="docTitle">
       <p class="eyebrow">2026 New Student</p>
-      <h1 id="docTitle"><span class="line">신규생 정보 및</span><span class="line thin">개인정보 동의서</span></h1>
-      <p class="lede">
-        안녕하세요, EPL영어학원입니다. 2026년 EPL영어학원을 믿고 자녀를 보내주시는 학부모님들께
-        깊은 감사의 말씀을 드립니다. 원생 관리를 위해 아래의 원생 및 기타 정보를 작성해 주시기 바랍니다.
-        모든 정보를 입력하신 후 제출해 주시기 바랍니다.
-      </p>
+      <h1 id="docTitle"><span class="line" id="titleMain">신규생 정보 및</span><span class="line thin" id="titleSub">개인정보 동의서</span></h1>
+      <p class="lede" id="introText">안녕하세요, EPL영어학원입니다.</p>
       <ul class="hero-meta">
-        <li>총 3단계</li>
-        <li>약 5분</li>
+        <li>총 2단계</li>
+        <li>약 4분</li>
         <li>수업 시작 전까지 제출</li>
       </ul>
     </section>
 
     <div class="progress" id="progress">
       <div class="progress-head">
-        <span class="progress-count" id="progressCount">1 / 3</span>
+        <span class="progress-count" id="progressCount">1 / 2</span>
         <span class="progress-name" id="progressName">학생·보호자 정보</span>
       </div>
       <div class="track"><div class="fill" id="progressFill"></div></div>
       <ul class="steps-list" id="stepsList">
         <li class="is-current">학생·보호자 정보</li>
-        <li>셔틀 이용</li>
-        <li>학원 규정·서명</li>
+        <li>학원 규정·동의 및 전자서명</li>
       </ul>
     </div>
 
@@ -701,48 +909,10 @@ input[type="date"]{min-height:50px;}
       </section>
 
       <!-- ================= STEP 2 ================= -->
-      <section class="step-panel" data-step="2" aria-label="2단계 셔틀 탑승 여부 및 승·하차 장소">
+      <section class="step-panel" data-step="2" aria-label="2단계 학원 규정·동의 및 전자서명">
         <div class="card">
           <div class="card-head">
             <span class="card-no">02</span>
-            <h2>셔틀 탑승 여부 및 승/하차 장소
-              <span class="sub">노선 배정과 안전한 등·하원을 위해 확인합니다.</span>
-            </h2>
-          </div>
-
-          <div class="field" id="f-shuttle">
-            <span class="field-label">셔틀 이용 여부<span class="req">*</span></span>
-            <p class="hint">※ 셔틀 불가 지역의 경우, 별도 안내 드립니다.</p>
-            <div class="option-cards" role="radiogroup" aria-label="셔틀 이용 여부">
-              <label class="option-card">
-                <input type="radio" name="shuttle" value="셔틀 이용" data-shuttle="yes">
-                <span class="oc"><span class="dot"></span><span class="oc-text">셔틀 이용<span class="oc-note">승·하차 장소를 아래에 적어 주세요.</span></span></span>
-              </label>
-              <label class="option-card">
-                <input type="radio" name="shuttle" value="셔틀 미이용" data-shuttle="no">
-                <span class="oc"><span class="dot"></span><span class="oc-text">셔틀 미이용<span class="oc-note">개별 등·하원합니다.</span></span></span>
-              </label>
-            </div>
-            <p class="error-msg">셔틀 이용 여부를 선택해 주세요.</p>
-          </div>
-
-          <div class="field" id="f-shuttlePlace" hidden>
-            <label class="field-label" for="shuttlePlace">셔틀 승하차 장소<span class="req">*</span></label>
-            <p class="hint">
-              ※ 셔틀 이용시에만 작성 바랍니다.<br>
-              ※ 구 주소 형식으로 작성해주세요. (ex: 동백동 힐스테이트2차 201동)
-            </p>
-            <input type="text" id="shuttlePlace" name="shuttlePlace" placeholder="동백동 힐스테이트2차 201동" autocomplete="off">
-            <p class="error-msg">셔틀 승하차 장소를 입력해 주세요.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= STEP 3 ================= -->
-      <section class="step-panel" data-step="3" aria-label="3단계 학원 규정·동의 및 전자서명">
-        <div class="card">
-          <div class="card-head">
-            <span class="card-no">03</span>
             <h2>학원 규정 및 개인정보 동의
               <span class="sub">아래 조항을 모두 읽고 확인해 주세요.</span>
             </h2>
@@ -753,7 +923,7 @@ input[type="date"]{min-height:50px;}
 
         <div class="card">
           <div class="card-head">
-            <span class="card-no">04</span>
+            <span class="card-no">03</span>
             <h2>자필 전자서명
               <span class="sub">보호자(법정대리인)께서 직접 서명해 주세요.</span>
             </h2>
@@ -782,7 +952,7 @@ input[type="date"]{min-height:50px;}
 
       <div class="nav-hint" id="navHint">
         <span id="navHintLeft">필수 항목을 모두 작성해 주세요.</span>
-        <span>3단계 중 1단계</span>
+        <span>2단계 중 1단계</span>
       </div>
       <div class="nav-bar" id="navBar">
         <div class="nav-inner">
@@ -812,18 +982,12 @@ input[type="date"]{min-height:50px;}
           <dl id="summaryList"></dl>
         </div>
 
-        <div class="signed-box">
-          <img id="signedImage" alt="보호자 서명">
-          <p class="cap" id="signedCaption">보호자 서명 · 2026년 12월 16일</p>
-        </div>
-
-        <div class="done-actions">
-          <button type="button" class="btn btn-primary" id="btnPrint">서명된 동의서 PDF 저장 / 인쇄</button>
-          <button type="button" class="btn btn-outline" id="btnSaveSign">서명 이미지 저장</button>
+        <div class="sign-done">
+          <span class="sd-check" aria-hidden="true">✓</span>
+          <span>보호자 <b id="signDoneName">성명</b> 서명 완료<span class="sd-date" id="signDoneDate">2026년 12월 16일</span></span>
         </div>
 
         <p class="done-note">
-          인쇄 창에서 “PDF로 저장”을 선택하시면 서명이 포함된 동의서를 파일로 보관하실 수 있습니다.<br>
           제출 내용의 수정이 필요하시면 학원으로 연락해 주세요.
         </p>
         <button type="button" class="again" id="btnAgain">내용을 다시 작성하기</button>
@@ -835,8 +999,161 @@ input[type="date"]{min-height:50px;}
   <footer class="site-footer">
     <b>EPL영어학원 동백 제1캠퍼스</b><br>
     본 동의서는 보호자의 자필 전자서명으로 작성되며, 서명 시점의 내용이 그대로 기록됩니다.<br>
-    개인정보는 학원 등록 및 원생 관리 목적으로만 사용하고, 목적 달성 후 파기합니다.
+    개인정보는 학원 등록 및 원생 관리 목적으로만 사용하고, 목적 달성 후 파기합니다.<br>
+    <a class="admin-link" href="?admin=1" id="adminLink">관리자</a>
   </footer>
+</div>
+
+<!-- ============================================================
+     관리자 페이지 ( ?admin=1 )
+     ============================================================ -->
+<div class="admin" id="adminApp" hidden>
+  <header class="adm-header">
+    <div class="adm-header-inner">
+      <div class="adm-brand">EPL<span>전자동의서 관리자</span></div>
+      <a class="adm-exit" id="admExit" href="./index.html">← 동의서 화면</a>
+    </div>
+  </header>
+
+  <main class="adm-shell">
+
+    <section class="adm-login" id="admLogin">
+      <h1>관리자 로그인</h1>
+      <p class="adm-login-sub">제출 내역 확인과 동의서 문구 수정은 관리자만 할 수 있습니다.</p>
+      <form id="admLoginForm" autocomplete="off">
+        <label class="adm-label" for="admPassword">비밀번호</label>
+        <input type="password" id="admPassword" placeholder="비밀번호 입력" autocomplete="current-password">
+        <p class="adm-err" id="admLoginErr" hidden>비밀번호가 맞지 않습니다.</p>
+        <button type="submit" class="btn btn-primary adm-login-btn">들어가기</button>
+      </form>
+    </section>
+
+    <div id="admMain" hidden>
+      <div class="adm-toolbar">
+        <div class="adm-tabs" role="tablist">
+          <button type="button" class="adm-tab is-on" data-tab="records" role="tab">📋 제출 내역 · 서명본 저장</button>
+          <button type="button" class="adm-tab" data-tab="content" role="tab">✏️ 동의서 내용 추가 · 수정</button>
+          <button type="button" class="adm-tab" data-tab="connect" role="tab">🔗 구글 시트·드라이브 연동</button>
+        </div>
+      </div>
+
+      <!-- ---------- TAB 1 : 제출 내역 ---------- -->
+      <section class="adm-panel" data-panel="records">
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h2>제출 내역</h2>
+              <p class="adm-status" id="admStatus">불러오는 중…</p>
+            </div>
+            <div class="adm-card-actions">
+              <button type="button" class="btn-mini" id="admRefresh">새로고침</button>
+            </div>
+          </div>
+          <div class="adm-search">
+            <input type="text" id="admSearch" placeholder="학생 이름 또는 학부모 성함으로 검색" autocomplete="off">
+          </div>
+          <ul class="rec-list" id="recList"></ul>
+          <div class="adm-empty" id="recEmpty" hidden></div>
+        </div>
+        <p class="adm-note">내역을 누르면 보호자 자필서명이 들어간 동의서가 열리고, 그 화면에서 <b>PDF 저장·인쇄</b>와 <b>서명 이미지(PNG) 저장</b>을 할 수 있습니다.</p>
+      </section>
+
+      <!-- ---------- TAB 2 : 내용 수정 ---------- -->
+      <section class="adm-panel" data-panel="content" hidden>
+        <div class="adm-card">
+          <h2>기본 문구</h2>
+          <p class="adm-help">학부모 화면 맨 위에 보이는 문구입니다.</p>
+          <div class="adm-grid">
+            <label>상단 배지<input type="text" id="cfgBadge"></label>
+            <label>제목 (굵은 줄)<input type="text" id="cfgTitleMain"></label>
+            <label>제목 (얇은 줄)<input type="text" id="cfgTitleSub"></label>
+          </div>
+          <label class="adm-block" for="cfgIntro">첫 인사말</label>
+          <textarea id="cfgIntro" rows="4"></textarea>
+        </div>
+
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h2>학원 규정 조항</h2>
+              <p class="adm-status">여기서 고친 제목·내용이 학부모 화면과 서명본 PDF에 바로 반영됩니다.</p>
+            </div>
+            <div class="adm-card-actions">
+              <button type="button" class="btn-mini" id="btnAddClause">+ 조항 추가</button>
+            </div>
+          </div>
+          <div id="clauseEditor"></div>
+          <label class="adm-block" for="cfgRulesAgree">전체 동의 문구</label>
+          <input type="text" id="cfgRulesAgree">
+        </div>
+
+        <div class="adm-card">
+          <h2>개인정보 동의 및 초상권 사용 동의</h2>
+          <div class="adm-grid">
+            <label>조항 제목<input type="text" id="cfgPortraitTitle"></label>
+          </div>
+          <label class="adm-block" for="cfgPortraitBody">본문</label>
+          <textarea id="cfgPortraitBody" rows="12"></textarea>
+        </div>
+
+        <div class="adm-save-bar">
+          <button type="button" class="btn btn-primary" id="btnSaveConfig">저장하기</button>
+          <button type="button" class="btn btn-outline" id="btnResetConfig">기본값으로 초기화</button>
+          <span class="adm-save-status" id="cfgStatus"></span>
+        </div>
+      </section>
+
+      <!-- ---------- TAB 3 : 연동 ---------- -->
+      <section class="adm-panel" data-panel="connect" hidden>
+        <div class="adm-card">
+          <h2>구글 시트·드라이브 연결</h2>
+          <p class="adm-help">
+            연결하면 제출 내역과 서명 원본(PNG)이 구글 시트·드라이브에 쌓여서 다른 기기에서도 이 관리자 페이지에서 볼 수 있습니다.<br>
+            연결하지 않아도 동의서 제출은 그대로 되고, 내역은 <b>이 브라우저에만</b> 저장됩니다.
+          </p>
+          <div class="adm-url-row">
+            <input type="url" id="cfgBackend" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+            <button type="button" class="btn-mini" id="btnSaveBackend">저장</button>
+            <button type="button" class="btn-mini" id="btnTestBackend">연결 테스트</button>
+          </div>
+          <p class="adm-status" id="connStatus"></p>
+
+          <ol class="adm-steps">
+            <li><b>1.</b> 구글 드라이브에서 <b>새 스프레드시트</b>를 만듭니다. (이름 예: EPL 전자동의서)</li>
+            <li><b>2.</b> 시트 메뉴 <b>확장 프로그램 → Apps Script</b>를 열고, 아래 <b>[Apps Script 코드 복사]</b>를 눌러 붙여넣은 뒤 저장합니다.</li>
+            <li><b>3.</b> 오른쪽 위 <b>배포 → 새 배포</b>에서 유형 <b>웹 앱</b>, 실행 계정 <b>나</b>, 액세스 권한 <b>모든 사용자</b>로 배포하고, 나온 <b>웹 앱 URL</b>(…/exec)을 위 칸에 붙여넣고 저장합니다.</li>
+          </ol>
+          <div class="adm-code-actions">
+            <button type="button" class="btn-mini" id="btnCopyCode">📋 Apps Script 코드 복사</button>
+            <span class="adm-status" id="copyStatus"></span>
+          </div>
+        </div>
+
+        <div class="adm-card">
+          <h2>이 브라우저에 저장된 내역</h2>
+          <p class="adm-help">연결 전에 테스트로 제출한 내역이 이 브라우저에 남아 있습니다. 필요 없으면 지우세요.</p>
+          <button type="button" class="btn-mini danger" id="btnClearLocal">브라우저 저장 내역 모두 지우기</button>
+          <p class="adm-status" id="clearStatus"></p>
+        </div>
+      </section>
+    </div>
+
+  </main>
+</div>
+
+<!-- 서명본 미리보기 모달 -->
+<div class="adm-modal" id="recModal" hidden>
+  <div class="adm-modal-inner" role="dialog" aria-modal="true" aria-label="제출된 동의서">
+    <div class="adm-modal-head">
+      <div class="adm-modal-title" id="modalTitle">동의서<span></span></div>
+      <button type="button" class="adm-modal-x" id="modalClose">닫기 ✕</button>
+    </div>
+    <div class="adm-modal-body"><div class="preview-doc" id="previewDoc"></div></div>
+    <div class="adm-modal-foot">
+      <button type="button" class="btn btn-primary" id="btnAdminPrint">서명된 동의서 PDF 저장 / 인쇄</button>
+      <button type="button" class="btn btn-outline" id="btnAdminPng">서명 이미지(PNG) 저장</button>
+    </div>
+  </div>
 </div>
 
 <!-- 서명·인쇄용 문서 (인쇄 시에만 표시) -->
@@ -844,21 +1161,326 @@ input[type="date"]{min-height:50px;}
 
 <div class="toast" id="toast" role="status"></div>
 
+<!-- 관리자 페이지 3번 탭의 [코드 복사] 버튼이 읽는 Apps Script 원문 -->
+<script type="text/plain" id="appsScriptCode">/**
+ * EPL영어학원 전자동의서 · Google Apps Script 백엔드
+ * ---------------------------------------------------------------
+ * 쓰는 법 (자세한 순서는 관리자 페이지 3번 탭에 있습니다)
+ *   1) 구글 드라이브에서 새 스프레드시트를 만든다. (예: EPL 전자동의서)
+ *   2) 확장 프로그램 > Apps Script 를 열고 이 코드 전체를 붙여넣고 저장한다.
+ *   3) 배포 > 새 배포 > 유형: 웹 앱 / 실행 계정: 나 / 액세스: 모든 사용자
+ *      → 배포 후 나오는 "웹 앱 URL"(.../exec)을 관리자 페이지 3번 탭에 붙여넣는다.
+ *
+ * 하는 일
+ *   - 제출 1건마다 [제출내역] 시트에 한 줄 기록
+ *   - 서명 PNG를 드라이브 [EPL 전자동의서 서명] 폴더에 저장하고 링크를 시트에 기록
+ *   - [설정] 시트에 동의서 문구(config JSON)를 저장/조회 → 학부모 화면 문구를 원격에서 수정
+ *   - 관리자 페이지가 읽을 수 있도록 JSON으로 응답 (doGet)
+ *
+ * 참고
+ *   - 웹 앱 URL은 사실상 열쇠입니다. 이 주소를 아는 사람은 제출 내역을 볼 수 있으니
+ *     카톡방 등에 그대로 공유하지 마세요.
+ *   - 시트를 직접 지우면 그 기록은 목록에서도 사라집니다. 서명 파일은 드라이브에 남습니다.
+ */
+
+var SHEET_NAME = '제출내역';
+var CONFIG_SHEET = '설정';
+var FOLDER_NAME = 'EPL 전자동의서 서명';
+
+var HEADERS = [
+  '문서번호', '제출일시', '학생이름', '생년월일', '성별', '자택주소',
+  '보호자', '연락처', '알레르기·건강', '비상연락처·의료기관', '현금영수증',
+  '초상권동의', '규정동의', '조항수', '서명파일ID', '서명파일링크', '기록ID', '상세JSON'
+];
+
+/* =============================== GET =============================== */
+function doGet(e) {
+  var p = (e && e.parameter) ? e.parameter : {};
+  var action = p.action || 'list';
+  try {
+    if (action === 'ping') {
+      var sh = sheet_();
+      return json_({
+        ok: true,
+        app: 'epl-consent',
+        sheet: sh.getName(),
+        count: Math.max(0, sh.getLastRow() - 1),
+        time: new Date().toISOString()
+      });
+    }
+    if (action === 'config') {
+      return json_({ ok: true, config: readConfig_() });
+    }
+    if (action === 'list') {
+      return json_({ ok: true, records: listRecords_() });
+    }
+    if (action === 'get') {
+      var rec = getRecord_(p.id);
+      if (!rec) return json_({ ok: false, error: 'not_found' });
+      return json_({ ok: true, record: rec });
+    }
+    if (action === 'signature') {
+      var dataUrl = getSignature_(p.id);
+      if (!dataUrl) return json_({ ok: false, error: 'no_signature' });
+      return json_({ ok: true, dataUrl: dataUrl });
+    }
+    return json_({ ok: false, error: 'unknown_action' });
+  } catch (err) {
+    return json_({ ok: false, error: errText_(err) });
+  }
+}
+
+/* =============================== POST ============================== */
+function doPost(e) {
+  try {
+    var body = {};
+    if (e && e.postData && e.postData.contents) {
+      body = JSON.parse(e.postData.contents);
+    }
+    var type = body.type || 'submit';
+
+    if (type === 'saveConfig') {
+      writeConfig_(body.config || {});
+      return json_({ ok: true });
+    }
+    if (type === 'submit') {
+      var id = saveSubmission_(body.record || body);
+      return json_({ ok: true, id: id });
+    }
+    return json_({ ok: false, error: 'unknown_type' });
+  } catch (err) {
+    return json_({ ok: false, error: errText_(err) });
+  }
+}
+
+/* ============================ 제출 저장 ============================ */
+function saveSubmission_(rec) {
+  var sh = sheet_();
+  var id = rec.id || ('r' + Date.now());
+  var fileId = '';
+  var fileUrl = '';
+
+  if (rec.signature) {
+    var saved = saveSignature_(rec.signature, rec);
+    fileId = saved.id;
+    fileUrl = saved.url;
+  }
+
+  var detail = {};
+  for (var k in rec) {
+    if (k === 'signature') continue;
+    detail[k] = rec[k];
+  }
+  detail.hasSignature = !!fileId;
+
+  var submittedAt = rec.submittedAt || new Date().toISOString();
+
+  sh.appendRow([
+    rec.docNo || '',
+    submittedAt,
+    rec.studentName || '',
+    rec.birthLabel || '',
+    rec.gender || '',
+    rec.address || '',
+    rec.parentName || '',
+    rec.parentPhone || '',
+    rec.allergy || '',
+    rec.emergency || '',
+    rec.cashReceipt || '',
+    rec.portrait || '',
+    rec.rulesAgree ? '동의' : '',
+    (rec.agreements && rec.agreements.length) ? rec.agreements.length : 0,
+    fileId,
+    fileUrl,
+    id,
+    JSON.stringify(detail)
+  ]);
+
+  return id;
+}
+
+function saveSignature_(dataUrl, rec) {
+  var m = String(dataUrl).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (!m) throw new Error('bad_signature');
+  var bytes = Utilities.base64Decode(m[2]);
+  var blob = Utilities.newBlob(bytes, m[1], fileName_(rec));
+  var file = folder_().createFile(blob);
+  return { id: file.getId(), url: file.getUrl() };
+}
+
+function fileName_(rec) {
+  var who = (rec.studentName || '학생') + '_' + (rec.parentName || '보호자');
+  var d = rec.submittedAt ? new Date(rec.submittedAt) : new Date();
+  var stamp;
+  try {
+    stamp = Utilities.formatDate(d, 'Asia/Seoul', 'yyyyMMdd_HHmm');
+  } catch (err) {
+    stamp = String(Date.now());
+  }
+  return '서명_' + who + '_' + stamp + '.png';
+}
+
+/* ============================ 조회 ================================ */
+function listRecords_() {
+  var sh = sheet_();
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var values = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
+  var out = [];
+  for (var i = 0; i < values.length; i++) {
+    var r = values[i];
+    if (!r[16]) continue;
+    out.push({
+      id: String(r[16]),
+      docNo: String(r[0] || ''),
+      submittedAt: r[1] instanceof Date ? r[1].toISOString() : String(r[1] || ''),
+      studentName: String(r[2] || ''),
+      parentName: String(r[6] || ''),
+      parentPhone: String(r[7] || ''),
+      portrait: String(r[11] || ''),
+      hasSignature: !!r[14]
+    });
+  }
+  out.reverse();
+  return out;
+}
+
+function findRow_(id) {
+  var sh = sheet_();
+  var last = sh.getLastRow();
+  if (last < 2) return null;
+  var values = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
+  for (var i = values.length - 1; i >= 0; i--) {
+    if (String(values[i][16]) === String(id)) {
+      return { index: i + 2, row: values[i] };
+    }
+  }
+  return null;
+}
+
+function getRecord_(id) {
+  var hit = findRow_(id);
+  if (!hit) return null;
+  var detail = {};
+  try {
+    detail = JSON.parse(hit.row[17] || '{}');
+  } catch (err) {
+    detail = {};
+  }
+  detail.id = String(id);
+  detail.hasSignature = !!hit.row[14];
+  if (!detail.submittedAt) {
+    detail.submittedAt = hit.row[1] instanceof Date ? hit.row[1].toISOString() : String(hit.row[1] || '');
+  }
+  return detail;
+}
+
+function getSignature_(id) {
+  var hit = findRow_(id);
+  if (!hit) return '';
+  var fileId = String(hit.row[14] || '');
+  if (!fileId) return '';
+  var file = DriveApp.getFileById(fileId);
+  var blob = file.getBlob();
+  return 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(blob.getBytes());
+}
+
+/* ============================ 설정 ================================ */
+function readConfig_() {
+  var sh = configSheet_();
+  var rows = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), 2).getValues();
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]) === 'config') {
+      try {
+        return JSON.parse(rows[i][1]);
+      } catch (err) {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+function writeConfig_(cfg) {
+  var sh = configSheet_();
+  var text = JSON.stringify(cfg);
+  var rows = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), 2).getValues();
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]) === 'config') {
+      sh.getRange(i + 1, 2).setValue(text);
+      return;
+    }
+  }
+  sh.appendRow(['config', text]);
+}
+
+/* ============================ 시트/폴더 ============================ */
+function sheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error('스프레드시트에 연결되지 않았습니다. 시트의 확장 프로그램 > Apps Script에서 만들었는지 확인해 주세요.');
+  var sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+  }
+  var first = sh.getRange(1, 1, 1, HEADERS.length).getValues()[0];
+  var empty = true;
+  for (var i = 0; i < HEADERS.length; i++) {
+    if (String(first[i] || '')) { empty = false; break; }
+  }
+  if (empty) {
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function configSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(CONFIG_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CONFIG_SHEET);
+    sh.getRange(1, 1, 1, 2).setValues([['key', 'value']]);
+  }
+  return sh;
+}
+
+function folder_() {
+  var it = DriveApp.getFoldersByName(FOLDER_NAME);
+  if (it.hasNext()) return it.next();
+  return DriveApp.createFolder(FOLDER_NAME);
+}
+
+/* ============================ 응답 ================================ */
+function json_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function errText_(err) {
+  return String((err && err.message) ? err.message : err);
+}
+
+/* ============================ 점검용 ============================== */
+/** 편집기에서 한 번 실행하면 시트/헤더/폴더를 미리 만들어 둡니다. */
+function setup() {
+  var sh = sheet_();
+  folder_();
+  configSheet_();
+  Logger.log('준비 완료: ' + sh.getParent().getUrl());
+}
+</script>
+
 <script>
 /* =========================================================================
-   EPL영어학원 · 2026 신규생 정보 및 개인정보 동의서
-   - Google Form([동백 제1캠퍼스] 2026 신규생 정보 및 개인정보 동의서)으로 직접 제출
-   - 자필 전자서명 / PDF·인쇄 / 서명 이미지 저장
+   EPL영어학원 · 2026 신규생 정보 및 개인정보 동의서 + 관리자 페이지
+   - 학부모: 2단계 작성 → 자필 전자서명 → 제출 (저장·인쇄 버튼 없음)
+   - 관리자(?admin=1): 제출 내역 조회 · 서명본 PDF/PNG 저장 · 문구 수정 · 연동 설정
+   - 제출 경로: Google Form(formResponse) + Google Apps Script(선택) + localStorage
    ========================================================================= */
 
 /* --- Google Form 응답 엔드포인트 --------------------------------------- */
 const FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSfQbdmx_k6WRX65HU_PKpEkxI9hoxi8-04jTIIgQvFVoRcJEg/formResponse';
-
-/* --- (선택) Google Apps Script 웹앱 주소 ---------------------------------
-   서명 이미지·PDF를 드라이브에 함께 보관하고 싶을 때 아래에 배포된 웹앱 URL을
-   넣으면, 제출과 동시에 서명 원본과 동의 내역이 함께 전송됩니다.
-   비워 두면 Google Form 제출만 수행합니다.                              */
-const APPS_SCRIPT_URL = '';
 
 /* --- Google Form entry ID ---------------------------------------------- */
 const ENTRY = {
@@ -873,15 +1495,21 @@ const ENTRY = {
   allergy:      'entry.829363221',
   emergency:    'entry.2116868360',
   cashReceipt:  'entry.1177493918',
-  shuttle:      'entry.1672886338',
-  shuttlePlace: 'entry.471361184',
   attendance:   'entry.986776783',
   refund:       'entry.1040524353',
   expulsion:    'entry.900353346',
-  shuttleRule:  'entry.1370409074',
   privacyCctv:  'entry.192173817',
   rulesAgree:   'entry.306449936',
   portrait:     'entry.1695520007'
+};
+
+const ADMIN_PASSWORD = 'epl0012!';
+
+const LS = {
+  config:  'epl_consent_config_v1',
+  records: 'epl_consent_records_v1',
+  url:     'epl_consent_backend_url',
+  admin:   'epl_consent_admin_ok'
 };
 
 const CONFIRM_LABEL = '확인하였습니다.';
@@ -893,69 +1521,70 @@ const PORTRAIT_OPTIONS = [
   { value: '동의하지 않음', note: '학원의 사진·영상 공개에 동의하지 않습니다.' }
 ];
 
-/* --- 조항 원문 (구글 폼과 동일) ---------------------------------------- */
-const AGREEMENTS = [
-  {
-    id: 'attendance',
-    entry: ENTRY.attendance,
-    title: '수업/결석/휴원',
-    body:
+/* --- 기본 조항·문구 (관리자 페이지에서 수정 가능) ------------------------- */
+const DEFAULT_CONFIG = {
+  savedAt: 0,
+  badge: '2026 신규생 등록',
+  titleMain: '신규생 정보 및',
+  titleSub: '개인정보 동의서',
+  intro:
+'안녕하세요, EPL영어학원입니다. 2026년 EPL영어학원을 믿고 자녀를 보내주시는 학부모님들께 깊은 감사의 말씀을 드립니다. 원생 관리를 위해 아래의 원생 및 기타 정보를 작성해 주시기 바랍니다. 모든 정보를 입력하신 후 제출해 주시기 바랍니다.',
+  clauses: [
+    {
+      id: 'attendance',
+      entry: ENTRY.attendance,
+      title: '수업/결석/휴원',
+      body:
 '※ 분기별 담당 선생님 변경이 있을 수 있습니다.\n' +
 '※ 원서+개별진도 프로그램의 경우 40일내로 보강수업을 신청합니다.\n' +
 '※ 그룹수업의 경우 12회당 3회, 8회기준 2회까지 연장합니다.\n' +
 '※ 개인적인 사정으로 2주이상 휴원해야 하는 경우, 일년에 한번최대 2주 휴원 요청 가능합니다.\n' +
 '※ EPL영어학원은 횟수제로 운영중이며, 처음 시작일은 정하실 수 있으나, 연속수강 중 시작일 변경은 어렵습니다.'
-  },
-  {
-    id: 'refund',
-    entry: ENTRY.refund,
-    title: '환불 (교육청 기준)',
-    body:
+    },
+    {
+      id: 'refund',
+      entry: ENTRY.refund,
+      title: '환불 (교육청 기준)',
+      body:
 ': 퇴원일은 학부모님이 학원에 퇴원 의사를 밝힌 날을 말하며, 퇴원일이 수강 당일인 경우 수강을 한 것으로 간주합니다.\n' +
 '교습비 반환 기준 (제18조 제 3항 관련)\n' +
 '※ 교습 개시 이전: 이미 납부한 수강료 전액\n' +
 '※ 총 교습 시간 1/3 경과전: 기납 수강료의 2/3 해당액\n' +
 '※ 총 교습시간 1/2 경과전: 이미 납부한 수강료의 1/2 해당액\n' +
 '※ 총 교습시간 1/2 경과 후: 반환하지 아니함'
-  },
-  {
-    id: 'expulsion',
-    entry: ENTRY.expulsion,
-    title: '제적',
-    body:
+    },
+    {
+      id: 'expulsion',
+      entry: ENTRY.expulsion,
+      title: '제적',
+      body:
 ': 커리큘럼 학습과정 및 여러 명의 학생들이 함께 수업을 받는 특성 상 다음과 같은 경우 불가피하게 제적 조치됨을 명시합니다.\n\n' +
 '- 빈번한 지각 및 숙제 불이행, 부적절한 수업 태도, 타 학생의 학업 방해 또는 신체,정신적 상해\n' +
 '- 학원 내 및 통학 안전 규정 위반\n' +
 '- 그 외에 원장, 담당 선생님의 판단 하에 잔류가 적합하지 않다고 여겨지는 경우\n\n' +
 '방문/전화 면담을 통해 2차 경고 안내 후 재발시 퇴원처리 될 수 있습니다. (안전 규정 위반으로 인한 제적의 경우 1차 경고 후 퇴원 처리될 수 있습니다.) > 1차 담임 선생님 면담 / 2차 원장님 면담'
-  },
-  {
-    id: 'shuttleRule',
-    entry: ENTRY.shuttleRule,
-    title: '셔틀 관련',
-    body:
-': 원에서 가정으로 귀가시, 하차 장소나 시간의 임의 변경은 불가능합니다. 부득이한 경우에는 원 측으로 사전에 연락하여 변경 요청 바랍니다. 연락이 안되어 발생하는 일에 대해 학원은 책임을 지지 않습니다.\n' +
-'※ 안전한 등/하원을 위해 폭우,폭설시 개별등원을 원칙으로 하며, 부득이하게 차량운행을 해야 하는 경우에는 비상 정류장으로의 운행에 협조하여야 합니다.'
-  },
-  {
-    id: 'privacyCctv',
-    entry: ENTRY.privacyCctv,
-    title: '개인 정보 수집 동의',
-    body:
+    },
+    {
+      id: 'privacyCctv',
+      entry: ENTRY.privacyCctv,
+      title: '개인 정보 수집 동의',
+      body:
 ': 개인정보의 수집 이용 목적 : 어린이의 심신보호 및 건전한 교육, 사고예방 및 사고대응 모니터링 등\n\n' +
 '-수집하려는 개인정보의 항목 : 학원 내 원장, 강사 및 어린이 등의 활동에 대한 영상(cctv)수집\n' +
 '-개인정보의 제3자 제공에 대한 동의 ( 개인정보를 받는자 학부모, 원장, 강사. 이용목적은 모니터링이며 제공하는 개인정보의 항목은 수업 중 학생의 활동에대한 영상입니다. 개인정보 보유 및 이용기간은 영상정보를 받는 날로부터 30일 입니다.)'
-  }
-];
-
-const PORTRAIT_BODY =
+    }
+  ],
+  rulesAgreeLabel: RULES_AGREE_LABEL,
+  portraitTitle: '개인정보 동의 및 초상권 사용 동의',
+  portraitBody:
 '- 위의 항목은 학원등록을 위한 필수적인 항목으로 학원수강을 위한 목적으로만 사용하며 법령의 근거 없이 제3자에게 제공하지 않습니다.\n' +
 '- 수집된 개인정보는 학원 퇴원 후 1년까지 보유하며 그 이후는 파기합니다. (즉시DB에서 삭제하고 있습니다).\n' +
 '- 선택 정보 이용 동의를 철회 할 경우 학원 수강 중 이라도 해당 정보는 삭제합니다.\n\n' +
 '※ 본인은 위 미성년자의 법정 대리인으로 학원 서비스 이용을 위해 위와 같이 개인정보를 이용하는데 대하여 동의합니다.\n\n' +
 '- 학생의 사진 및 영상 공개에 대한 선택적 동의를 구합니다.\n' +
 'EPL영어학원 내 수업(활동) 과정에서 촬영된 사진, 동영상을 홈페이지, 인터넷(SNS) 매체등에 사용하는 권리 일체를 EPL영어학원에 위임하며, 추후 초상권과 관련하여 본 원을 상대로 일체의 이의를 제기하지 않을것임을동의합니다.\n\n' +
-'※ 동의하지 않을 경우에도 반드시 의견을 표시하여주시기바랍니다. 이 동의는 재원 기간 촬영한 모든 촬영물에 대해 효력이 발생합니다.';
+'※ 동의하지 않을 경우에도 반드시 의견을 표시하여주시기바랍니다. 이 동의는 재원 기간 촬영한 모든 촬영물에 대해 효력이 발생합니다.'
+};
 
 /* =========================================================================
    유틸
@@ -980,26 +1609,144 @@ function esc(s){
 }
 function showToast(msg){
   const t = $('#toast');
+  if (!t) return;
   t.textContent = msg;
   t.classList.add('is-on');
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => t.classList.remove('is-on'), 2600);
 }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function toDate(v){
+  if (v instanceof Date) return v;
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? new Date() : d;
+}
+function ymd(d){ d = toDate(d); return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
 
 /* =========================================================================
-   조항 렌더링
+   설정(문구) 저장 · 불러오기
+   ========================================================================= */
+let CONFIG = clone(DEFAULT_CONFIG);
+
+function normalizeConfig(raw){
+  const c = raw || {};
+  const clauses = (Array.isArray(c.clauses) ? c.clauses : []).map((x, i) => ({
+    id: String(x && x.id ? x.id : ('custom' + i)),
+    entry: String(x && x.entry ? x.entry : ''),
+    title: String(x && x.title != null ? x.title : ''),
+    body: String(x && x.body != null ? x.body : '')
+  }));
+  return {
+    savedAt: Number(c.savedAt || 0),
+    badge: String(c.badge != null ? c.badge : DEFAULT_CONFIG.badge),
+    titleMain: String(c.titleMain != null ? c.titleMain : DEFAULT_CONFIG.titleMain),
+    titleSub: String(c.titleSub != null ? c.titleSub : DEFAULT_CONFIG.titleSub),
+    intro: String(c.intro != null ? c.intro : DEFAULT_CONFIG.intro),
+    clauses: clauses.length ? clauses : clone(DEFAULT_CONFIG.clauses),
+    rulesAgreeLabel: String(c.rulesAgreeLabel != null && c.rulesAgreeLabel !== '' ? c.rulesAgreeLabel : DEFAULT_CONFIG.rulesAgreeLabel),
+    portraitTitle: String(c.portraitTitle != null && c.portraitTitle !== '' ? c.portraitTitle : DEFAULT_CONFIG.portraitTitle),
+    portraitBody: String(c.portraitBody != null && c.portraitBody !== '' ? c.portraitBody : DEFAULT_CONFIG.portraitBody)
+  };
+}
+
+function readLocalConfig(){
+  try {
+    const raw = localStorage.getItem(LS.config);
+    if (!raw) return null;
+    return normalizeConfig(JSON.parse(raw));
+  } catch (e){ return null; }
+}
+
+function writeLocalConfig(cfg){
+  try { localStorage.setItem(LS.config, JSON.stringify(cfg)); return true; }
+  catch (e){ return false; }
+}
+
+function loadConfig(){
+  const local = readLocalConfig();
+  CONFIG = local || clone(DEFAULT_CONFIG);
+}
+
+/* =========================================================================
+   백엔드(Apps Script) 통신
+   ========================================================================= */
+function backendUrl(){
+  try { return String(localStorage.getItem(LS.url) || '').trim(); }
+  catch (e){ return ''; }
+}
+function setBackendUrl(url){
+  try {
+    if (url) localStorage.setItem(LS.url, url);
+    else localStorage.removeItem(LS.url);
+  } catch (e){}
+}
+
+async function apiGet(params){
+  const base = backendUrl();
+  if (!base) throw new Error('no-backend');
+  const qs = new URLSearchParams(params).toString();
+  const url = base + (base.indexOf('?') >= 0 ? '&' : '?') + qs;
+  const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+  if (!res.ok) throw new Error('http-' + res.status);
+  const data = await res.json();
+  if (!data || data.ok !== true) throw new Error((data && data.error) || 'bad-response');
+  return data;
+}
+
+async function apiPost(payload){
+  const base = backendUrl();
+  if (!base) throw new Error('no-backend');
+  await fetch(base, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+}
+
+/* 원격 문구가 더 최신이면 그대로 적용 */
+async function syncConfigFromBackend(){
+  if (!backendUrl()) return;
+  try {
+    const d = await apiGet({ action: 'config' });
+    if (!d.config) return;
+    const remote = normalizeConfig(d.config);
+    if (remote.savedAt && remote.savedAt > (CONFIG.savedAt || 0)){
+      CONFIG = remote;
+      writeLocalConfig(CONFIG);
+      applyConfigToPage();
+      renderAgreements();
+    }
+  } catch (e){ /* 조용히 무시: 기본 문구로 동작 */ }
+}
+
+/* =========================================================================
+   페이지에 문구 반영
+   ========================================================================= */
+function applyConfigToPage(){
+  $('#badgeText').textContent = CONFIG.badge;
+  $('#titleMain').textContent = CONFIG.titleMain;
+  $('#titleSub').textContent = CONFIG.titleSub;
+  $('#introText').textContent = CONFIG.intro;
+  document.title = '[' + CONFIG.titleMain + ' ' + CONFIG.titleSub + '] EPL영어학원';
+}
+
+/* =========================================================================
+   조항 렌더링 (학부모 화면)
    ========================================================================= */
 function renderAgreements(){
   const list = $('#agreementList');
+  if (!list) return;
   let html = '';
+  const total = CONFIG.clauses.length;
 
-  AGREEMENTS.forEach((a, i) => {
+  CONFIG.clauses.forEach((a, i) => {
     html +=
-      '<div class="clause" data-clause="' + a.id + '">' +
+      '<div class="clause" data-clause="' + esc(a.id) + '">' +
         '<div class="clause-title"><span class="num">' + pad2(i + 1) + '</span><span>' + esc(a.title) + '</span></div>' +
         '<div class="clause-body">' + esc(a.body) + '</div>' +
         '<label class="check-row">' +
-          '<input type="checkbox" class="agree-check" data-entry="' + a.entry + '" data-id="' + a.id + '" value="' + CONFIRM_LABEL + '">' +
+          '<input type="checkbox" class="agree-check" data-entry="' + esc(a.entry) + '" data-id="' + esc(a.id) + '" value="' + CONFIRM_LABEL + '">' +
           '<span class="checkbox" aria-hidden="true"></span>' +
           '<span class="check-label">' + CONFIRM_LABEL + '</span>' +
         '</label>' +
@@ -1011,19 +1758,19 @@ function renderAgreements(){
     '<div class="clause" data-clause="rulesAgree">' +
       '<div class="consent-block">' +
         '<label class="check-row">' +
-          '<input type="checkbox" class="agree-check" data-entry="' + ENTRY.rulesAgree + '" data-id="rulesAgree" value="' + esc(RULES_AGREE_LABEL) + '">' +
+          '<input type="checkbox" class="agree-check" data-entry="' + ENTRY.rulesAgree + '" data-id="rulesAgree" value="' + esc(CONFIG.rulesAgreeLabel) + '">' +
           '<span class="checkbox" aria-hidden="true"></span>' +
-          '<span class="check-label">' + esc(RULES_AGREE_LABEL) + '</span>' +
+          '<span class="check-label">' + esc(CONFIG.rulesAgreeLabel) + '</span>' +
         '</label>' +
       '</div>' +
     '</div>';
 
   // 개인정보 동의 및 초상권 사용 동의
   let optHtml = '';
-  PORTRAIT_OPTIONS.forEach((o, i) => {
+  PORTRAIT_OPTIONS.forEach(o => {
     optHtml +=
       '<label class="opt-row">' +
-        '<input type="radio" name="portrait" value="' + esc(o.value) + '"' + (i === 0 ? '' : '') + '>' +
+        '<input type="radio" name="portrait" value="' + esc(o.value) + '">' +
         '<span class="or"><span class="dot"></span><span class="or-text">' + esc(o.value) +
           '<span class="or-note">' + esc(o.note) + '</span></span></span>' +
       '</label>';
@@ -1031,8 +1778,8 @@ function renderAgreements(){
 
   html +=
     '<div class="clause" data-clause="portrait">' +
-      '<div class="clause-title"><span class="num">07</span><span>개인정보 동의 및 초상권 사용 동의</span></div>' +
-      '<div class="clause-body">' + esc(PORTRAIT_BODY) + '</div>' +
+      '<div class="clause-title"><span class="num">' + pad2(total + 2) + '</span><span>' + esc(CONFIG.portraitTitle) + '</span></div>' +
+      '<div class="clause-body">' + esc(CONFIG.portraitBody) + '</div>' +
       '<div style="margin-top:13px">' +
         '<span class="field-label" style="margin-bottom:9px">초상권 사용 동의<span class="req">*</span></span>' +
         '<div class="opt-list" role="radiogroup" aria-label="초상권 사용 동의">' + optHtml + '</div>' +
@@ -1046,17 +1793,22 @@ function renderAgreements(){
 /* =========================================================================
    단계 전환
    ========================================================================= */
-const STEP_NAMES = ['학생·보호자 정보', '셔틀 이용', '학원 규정·서명'];
-const state = { step: 1, submitted: null };
+const TOTAL_STEPS = 2;
+const STEP_NAMES = ['학생·보호자 정보', '학원 규정·동의 및 전자서명'];
+const state = { step: 1, record: null };
+
+$('#stepsList').innerHTML = STEP_NAMES.map((n, i) =>
+  '<li' + (i === 0 ? ' class="is-current"' : '') + '>' + esc(n) + '</li>'
+).join('');
 
 function setStep(n, opts){
   opts = opts || {};
   state.step = n;
   $$('.step-panel').forEach(p => p.classList.toggle('is-active', Number(p.dataset.step) === n));
 
-  $('#progressCount').textContent = n + ' / 3';
+  $('#progressCount').textContent = n + ' / ' + TOTAL_STEPS;
   $('#progressName').textContent = STEP_NAMES[n - 1];
-  $('#progressFill').style.width = (n / 3 * 100) + '%';
+  $('#progressFill').style.width = (n / TOTAL_STEPS * 100) + '%';
 
   $$('#stepsList li').forEach((li, i) => {
     li.classList.toggle('is-current', i + 1 === n);
@@ -1065,20 +1817,20 @@ function setStep(n, opts){
 
   $('#btnPrev').hidden = n === 1;
   const next = $('#btnNext');
-  if (n === 3){
+  if (n === TOTAL_STEPS){
     next.innerHTML = '동의서 제출하기';
   } else {
     next.innerHTML = '다음 <span class="arrow">→</span>';
   }
-  $('#navHintLeft').textContent = n === 3
+  $('#navHintLeft').textContent = n === TOTAL_STEPS
     ? '모든 조항 확인과 서명 후 제출해 주세요.'
     : '필수 항목을 모두 작성해 주세요.';
-  $('#navHint').lastElementChild.textContent = '3단계 중 ' + n + '단계';
+  $('#navHint').lastElementChild.textContent = TOTAL_STEPS + '단계 중 ' + n + '단계';
 
-  // 1단계를 지나면 표지를 간결하게
-  $('.hero').classList.toggle('is-compact', n > 1);
+  const hero = $('.hero');
+  if (hero) hero.classList.toggle('is-compact', n > 1);
 
-  if (n === 3){ requestAnimationFrame(resizeCanvas); }
+  if (n === TOTAL_STEPS){ requestAnimationFrame(resizeCanvas); setTimeout(resizeCanvas, 320); }
 
   if (opts.scroll !== 'none'){
     requestAnimationFrame(() => {
@@ -1091,7 +1843,6 @@ function setStep(n, opts){
       }
     });
   }
-  if (n === 3) setTimeout(resizeCanvas, 320);
 }
 
 /* =========================================================================
@@ -1147,25 +1898,6 @@ function validateStep1(){
 }
 
 function validateStep2(){
-  let ok = true;
-  const shuttle = $('input[name="shuttle"]:checked');
-  fieldError('f-shuttle', !shuttle); if (!shuttle) ok = false;
-
-  if (shuttle && shuttle.value === '셔틀 이용'){
-    const place = $('#shuttlePlace').value.trim();
-    fieldError('f-shuttlePlace', !place); if (!place) ok = false;
-  } else {
-    fieldError('f-shuttlePlace', false);
-  }
-
-  if (!ok){
-    const first = $('.step-panel[data-step="2"] .field.has-error');
-    if (first) scrollToEl(first);
-  }
-  return ok;
-}
-
-function validateStep3(){
   let ok = true;
   $$('.agree-check').forEach(input => {
     const row = input.closest('.check-row');
@@ -1252,8 +1984,10 @@ function redraw(){
     ctx.stroke();
   });
 
-  $('#signPlaceholder').classList.toggle('is-hidden', strokes.length > 0);
-  $('#signError').style.display = hasSignature() ? 'none' : $('#signError').style.display;
+  const ph = $('#signPlaceholder');
+  if (ph) ph.classList.toggle('is-hidden', strokes.length > 0);
+  const se = $('#signError');
+  if (se && hasSignature()) se.style.display = 'none';
 }
 
 function hasSignature(){
@@ -1308,7 +2042,6 @@ if (window.PointerEvent){
   canvas.addEventListener('pointercancel', pointerUp);
   canvas.addEventListener('pointerleave', e => { if (current && e.buttons === 0) pointerUp(e); });
 } else {
-  // 아주 오래된 브라우저용 대체 처리
   canvas.addEventListener('mousedown', e => pointerDown({ clientX: e.clientX, clientY: e.clientY, pointerId: 1, preventDefault(){ e.preventDefault(); } }));
   canvas.addEventListener('mousemove', e => { if (current) pointerMove({ clientX: e.clientX, clientY: e.clientY, preventDefault(){ e.preventDefault(); } }); });
   window.addEventListener('mouseup', () => pointerUp({}));
@@ -1354,18 +2087,6 @@ $$('.chip[data-fill]').forEach(btn => {
   });
 });
 
-// 셔틀 이용 여부 → 장소 입력 표시
-$$('input[name="shuttle"]').forEach(r => {
-  r.addEventListener('change', () => {
-    const yes = r.value === '셔틀 이용';
-    const wrap = $('#f-shuttlePlace');
-    wrap.hidden = !yes;
-    if (!yes) $('#shuttlePlace').value = '';
-    else scrollToEl(wrap);
-    fieldError('f-shuttle', false);
-  });
-});
-
 // 입력 시 오류 표시 해제
 $$('#consentForm input, #consentForm textarea').forEach(el => {
   el.addEventListener('input', () => {
@@ -1391,7 +2112,6 @@ $('#parentName').addEventListener('input', () => {
 
 // 오늘 날짜
 $('#signDateText').textContent = formatKoDate(today);
-$('#signedCaption').textContent = '보호자 서명 · ' + formatKoDate(today);
 const birthEl = $('#birthDate');
 birthEl.max = today.getFullYear() + '-' + pad2(today.getMonth() + 1) + '-' + pad2(today.getDate());
 
@@ -1408,11 +2128,6 @@ $('#btnNext').addEventListener('click', () => {
     setStep(2, { scroll: 'top' });
     return;
   }
-  if (state.step === 2){
-    if (!validateStep2()){ showToast('셔틀 이용 여부를 확인해 주세요.'); return; }
-    setStep(3, { scroll: 'top' });
-    return;
-  }
   submitForm();
 });
 
@@ -1422,7 +2137,6 @@ $('#btnNext').addEventListener('click', () => {
 function collectData(){
   const birth = $('#birthDate').value;           // YYYY-MM-DD
   const [by, bm, bd] = birth.split('-');
-  const shuttle = $('input[name="shuttle"]:checked');
   const gender = $('input[name="gender"]:checked');
   const portrait = $('input[name="portrait"]:checked');
 
@@ -1438,14 +2152,14 @@ function collectData(){
     allergy: $('#allergy').value.trim(),
     emergency: $('#emergency').value.trim(),
     cashReceipt: $('#cashReceipt').value.trim(),
-    shuttle: shuttle ? shuttle.value : '',
-    shuttlePlace: (shuttle && shuttle.value === '셔틀 이용') ? $('#shuttlePlace').value.trim() : '',
-    agreements: AGREEMENTS.map(a => ({
+    agreements: CONFIG.clauses.map(a => ({
       id: a.id, title: a.title, body: a.body,
       checked: (() => { const el = $('.agree-check[data-id="' + a.id + '"]'); return !!(el && el.checked); })()
     })),
     rulesAgree: (() => { const el = $('.agree-check[data-id="rulesAgree"]'); return !!(el && el.checked); })(),
-    portraitBody: PORTRAIT_BODY,
+    rulesAgreeLabel: CONFIG.rulesAgreeLabel,
+    portraitTitle: CONFIG.portraitTitle,
+    portraitBody: CONFIG.portraitBody,
     portrait: portrait ? portrait.value : '',
     signedAt: new Date()
   };
@@ -1453,8 +2167,7 @@ function collectData(){
 
 function buildFormData(data){
   const fd = new FormData();
-  // 3페이지 폼: 페이지 이동 이력
-  fd.append('pageHistory', '0,1,2');
+  fd.append('pageHistory', '0,1');
   fd.append(ENTRY.studentName, data.studentName);
   fd.append(ENTRY.birthYear, data.birthYear);
   fd.append(ENTRY.birthMonth, String(Number(data.birthMonth)));
@@ -1466,94 +2179,128 @@ function buildFormData(data){
   fd.append(ENTRY.allergy, data.allergy);
   fd.append(ENTRY.emergency, data.emergency);
   if (data.cashReceipt) fd.append(ENTRY.cashReceipt, data.cashReceipt);
-  fd.append(ENTRY.shuttle, data.shuttle);
-  if (data.shuttlePlace) fd.append(ENTRY.shuttlePlace, data.shuttlePlace);
 
-  AGREEMENTS.forEach(a => fd.append(a.entry, CONFIRM_LABEL));
-  fd.append(ENTRY.rulesAgree, RULES_AGREE_LABEL);
+  // 구글폼 entry가 있는 조항만 확인 표시를 남긴다 (관리자에서 새로 추가한 조항은 서명본·시트에만 기록)
+  data.agreements.forEach((a, i) => {
+    const entry = CONFIG.clauses[i] && CONFIG.clauses[i].entry;
+    if (entry) fd.append(entry, CONFIRM_LABEL);
+  });
+  fd.append(ENTRY.rulesAgree, CONFIG.rulesAgreeLabel);
   fd.append(ENTRY.portrait, data.portrait);
   return fd;
 }
 
+function makeRecord(data){
+  const t = data.signedAt;
+  const docNo = 'EPL-DB1-' + t.getFullYear() + pad2(t.getMonth() + 1) + pad2(t.getDate()) + '-' + pad2(t.getHours()) + pad2(t.getMinutes());
+  return {
+    id: 'r' + t.getTime() + Math.random().toString(36).slice(2, 7),
+    docNo: docNo,
+    submittedAt: t.toISOString(),
+    studentName: data.studentName,
+    birthRaw: data.birthRaw,
+    birthLabel: data.birthLabel,
+    gender: data.gender,
+    address: data.address,
+    parentName: data.parentName,
+    parentPhone: data.parentPhone,
+    allergy: data.allergy,
+    emergency: data.emergency,
+    cashReceipt: data.cashReceipt,
+    agreements: data.agreements,
+    rulesAgree: data.rulesAgree,
+    rulesAgreeLabel: data.rulesAgreeLabel,
+    portraitTitle: data.portraitTitle,
+    portraitBody: data.portraitBody,
+    portrait: data.portrait,
+    signature: renderSignaturePng({ caption: false, transparent: true })
+  };
+}
+
 function submitForm(){
-  if (!validateStep3()){ showToast('확인하지 않은 항목이 있습니다.'); return; }
+  if (!validateStep2()){ showToast('확인하지 않은 항목이 있습니다.'); return; }
 
   const data = collectData();
   const btn = $('#btnNext');
   btn.disabled = true;
   btn.textContent = '제출 중…';
 
-  const fd = buildFormData(data);
+  const rec = makeRecord(data);
 
-  let sent = false;
-  function done(){
-    if (sent) return;
-    sent = true;
-    btn.disabled = false;
-    btn.innerHTML = '동의서 제출하기';
-    finishSubmit(data);
+  // 1) 이 브라우저에 백업
+  saveLocalRecord(rec);
+
+  // 2) 구글 시트·드라이브(연결된 경우)로 전체 기록 + 서명 전송
+  if (backendUrl()){
+    apiPost({ type: 'submit', source: 'epl-consent', record: rec }).catch(() => {});
   }
 
-  // no-cors 요청은 응답 내용을 읽을 수 없으므로, 요청이 나가면 완료로 처리한다.
-  fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body: fd })
-    .then(done)
-    .catch(err => {
-      console.warn('[EPL] form submit error', err);
-      btn.disabled = false;
-      btn.innerHTML = '동의서 제출하기';
-      showToast('전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
-    });
+  // 3) 기존 구글폼으로 텍스트 응답 전송
+  let settled = false;
+  const fail = err => {
+    if (settled) return;
+    settled = true;
+    console.warn('[EPL] form submit error', err);
+    btn.disabled = false;
+    btn.innerHTML = '동의서 제출하기';
+    showToast('전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+  };
+  try {
+    fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body: buildFormData(data) })
+      .then(() => { if (settled) return; settled = true; finishSubmit(rec); })
+      .catch(fail);
+    setTimeout(() => { if (!settled){ settled = true; finishSubmit(rec); } }, 12000);
+  } catch (e){ fail(e); }
+}
 
-  if (APPS_SCRIPT_URL){
+function saveLocalRecord(rec){
+  let arr = [];
+  try { arr = JSON.parse(localStorage.getItem(LS.records) || '[]'); } catch (e){ arr = []; }
+  if (!Array.isArray(arr)) arr = [];
+  arr.unshift(rec);
+  try {
+    localStorage.setItem(LS.records, JSON.stringify(arr));
+  } catch (e){
+    // 저장 공간이 부족하면 오래된 기록의 서명 이미지를 덜어내고 다시 시도
     try {
-      fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          source: 'epl-consent',
-          submittedAt: data.signedAt.toISOString(),
-          studentName: data.studentName,
-          parentName: data.parentName,
-          parentPhone: data.parentPhone,
-          signature: exportSignatureOnly()
-        })
-      }).catch(() => {});
-    } catch (e) { /* 보조 전송 실패는 무시 */ }
+      const slim = arr.map((r, i) => i === 0 ? r : Object.assign({}, r, { signature: '' }));
+      localStorage.setItem(LS.records, JSON.stringify(slim));
+    } catch (e2){ console.warn('[EPL] local save failed', e2); }
   }
 }
 
-function finishSubmit(data){
-  const t = data.signedAt;
-  const docNo = 'EPL-DB1-' + t.getFullYear() + pad2(t.getMonth() + 1) + pad2(t.getDate()) + '-' + pad2(t.getHours()) + pad2(t.getMinutes());
-  state.submitted = { data: data, docNo: docNo, signature: '', bare: '' };
-  state.submitted.bare = renderSignaturePng({ caption: false, transparent: true });
-  state.submitted.signature = renderSignaturePng({ caption: true });
+function localRecords(){
+  try {
+    const arr = JSON.parse(localStorage.getItem(LS.records) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (e){ return []; }
+}
 
-  // 요약
+function finishSubmit(rec){
+  state.record = rec;
+  const t = toDate(rec.submittedAt);
+
   const rows = [
-    ['학생', data.studentName + ' (' + data.gender + ')'],
-    ['생년월일', data.birthLabel],
-    ['보호자', data.parentName],
-    ['연락처', data.parentPhone],
-    ['셔틀', data.shuttle + (data.shuttlePlace ? ' · ' + data.shuttlePlace : '')],
-    ['규정 확인', AGREEMENTS.length + '개 조항 확인 · 규정 종합 동의'],
-    ['초상권', data.portrait],
-    ['접수번호', docNo]
+    ['학생', rec.studentName + (rec.gender ? ' (' + rec.gender + ')' : '')],
+    ['생년월일', rec.birthLabel],
+    ['보호자', rec.parentName],
+    ['연락처', rec.parentPhone],
+    ['규정 확인', CONFIG.clauses.length + '개 조항 확인 · 규정 종합 동의'],
+    ['초상권', rec.portrait],
+    ['접수번호', rec.docNo]
   ];
   $('#summaryList').innerHTML = rows.map(r =>
     '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'
   ).join('');
 
-  $('#signedImage').src = state.submitted.bare;
-  $('#signedCaption').textContent = '보호자 ' + data.parentName + ' · ' + formatKoDate(data.signedAt);
-  $('#doneSub').innerHTML = esc(data.studentName) + ' 학생의 신규생 정보 및 개인정보 동의서가 학원으로 전달되었습니다.<br>작성해 주신 내용은 원생 관리 목적으로만 사용됩니다.';
-  $('#doneStamp').textContent = '접수 일시 ' + formatKoDateTime(data.signedAt);
+  $('#signDoneName').textContent = rec.parentName;
+  $('#signDoneDate').textContent = formatKoDate(t);
+  $('#doneSub').innerHTML = esc(rec.studentName) + ' 학생의 ' + esc(CONFIG.titleMain + ' ' + CONFIG.titleSub) + '가 학원으로 전달되었습니다.<br>작성해 주신 내용은 원생 관리 목적으로만 사용됩니다.';
+  $('#doneStamp').textContent = '접수 일시 ' + formatKoDateTime(t);
 
-  // 인쇄용 문서 생성
-  buildPrintDoc(state.submitted);
+  // 인쇄용 문서 생성 (브라우저 메뉴에서 인쇄할 때 대비)
+  buildPrintDoc(rec);
 
-  // 화면 전환
   $('#consentForm').style.display = 'none';
   $('#progress').style.display = 'none';
   $('#navBar').style.display = 'none';
@@ -1564,14 +2311,11 @@ function finishSubmit(data){
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-$('#btnAgain').addEventListener('click', () => {
-  location.reload();
-});
+$('#btnAgain').addEventListener('click', () => { location.reload(); });
 
 /* =========================================================================
    서명 이미지 내보내기
    ========================================================================= */
-/* 서명 획의 범위를 계산해 여백을 잘라낸 뒤 이미지로 만든다 */
 function strokesBBox(){
   let minX = 1, minY = 1, maxX = 0, maxY = 0;
   strokes.forEach(stroke => stroke.forEach(p => {
@@ -1584,6 +2328,7 @@ function strokesBBox(){
   return { minX: minX, minY: minY, maxX: maxX, maxY: maxY };
 }
 
+/* 서명 획의 범위를 계산해 여백을 잘라낸 뒤 이미지로 만든다 */
 function renderSignaturePng(opts){
   opts = opts || {};
   const bbox = strokesBBox();
@@ -1599,7 +2344,7 @@ function renderSignaturePng(opts){
   const srcH = (y1 - y0) * canvasH;
   const aspect = srcW / srcH;
 
-  const W = 1200;
+  const W = 1000;
   let H = Math.round(W / aspect);
   H = Math.max(200, Math.min(520, H));
   const capH = opts.caption ? 84 : 0;
@@ -1648,8 +2393,8 @@ function renderSignaturePng(opts){
   c.restore();
 
   if (opts.caption){
-    const now = state.submitted ? state.submitted.data.signedAt : new Date();
-    const name = state.submitted ? state.submitted.data.parentName : $('#parentName').value.trim();
+    const now = state.record ? toDate(state.record.submittedAt) : new Date();
+    const name = state.record ? state.record.parentName : $('#parentName').value.trim();
 
     c.strokeStyle = '#D8D2C4';
     c.lineWidth = 1.5;
@@ -1671,16 +2416,6 @@ function renderSignaturePng(opts){
 
   return out.toDataURL('image/png');
 }
-
-function exportSignatureOnly(){ return renderSignaturePng({ caption: true }); }
-
-$('#btnSaveSign').addEventListener('click', () => {
-  if (!state.submitted || !state.submitted.signature) return;
-  const d = state.submitted.data;
-  const stamp = d.signedAt.getFullYear() + pad2(d.signedAt.getMonth() + 1) + pad2(d.signedAt.getDate());
-  downloadDataUrl(state.submitted.signature, 'EPL_동의서_서명_' + d.studentName + '_' + stamp + '.png');
-  showToast('서명 이미지를 저장했습니다.');
-});
 
 function downloadDataUrl(dataUrl, filename){
   if (!dataUrl) return;
@@ -1705,14 +2440,60 @@ function downloadDataUrl(dataUrl, filename){
   a.click();
 }
 
+/* 저장된 서명 PNG에 학원명·서명일·보호자 이름을 붙여서 새 PNG로 만든다 */
+function captionedSignature(dataUrl, rec){
+  return new Promise(resolve => {
+    if (!dataUrl){ resolve(''); return; }
+    const img = new Image();
+    img.onload = () => {
+      const W = 1200, padX = 40, padY = 24, capH = 92;
+      const availW = W - padX * 2;
+      const sc = Math.min(availW / img.width, 420 / img.height, 1);
+      const dw = Math.max(1, Math.round(img.width * sc));
+      const dh = Math.max(1, Math.round(img.height * sc));
+      const H = dh + padY * 2;
+
+      const out = document.createElement('canvas');
+      out.width = W;
+      out.height = H + capH;
+      const c = out.getContext('2d');
+      c.fillStyle = '#FFFFFF';
+      c.fillRect(0, 0, out.width, out.height);
+      c.drawImage(img, Math.round((W - dw) / 2), padY, dw, dh);
+
+      c.strokeStyle = '#D8D2C4';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(padX, H + 16);
+      c.lineTo(W - padX, H + 16);
+      c.stroke();
+
+      const t = toDate(rec.submittedAt);
+      c.fillStyle = '#7D7B73';
+      c.font = '400 22px "Pretendard Variable", Pretendard, -apple-system, sans-serif';
+      c.textAlign = 'left';
+      c.fillText('EPL영어학원 동백 제1캠퍼스 · ' + formatKoDate(t), padX, H + 56);
+
+      c.fillStyle = '#1A2744';
+      c.font = '600 24px "Pretendard Variable", Pretendard, -apple-system, sans-serif';
+      c.textAlign = 'right';
+      c.fillText('보호자 ' + (rec.parentName || ''), W - padX, H + 56);
+
+      resolve(out.toDataURL('image/png'));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
 /* =========================================================================
-   인쇄용 동의서
+   동의서 본문 (인쇄·관리자 미리보기 공용)
    ========================================================================= */
-function buildPrintDoc(record){
-  const d = record.data;
-  const sig = record.bare || record.signature;
-  const t = d.signedAt;
-  const docNo = record.docNo || ('EPL-DB1-' + t.getFullYear() + pad2(t.getMonth() + 1) + pad2(t.getDate()) + '-' + pad2(t.getHours()) + pad2(t.getMinutes()));
+function contractHtml(rec){
+  const d = rec || {};
+  const t = toDate(d.submittedAt);
+  const docNo = d.docNo || ('EPL-DB1-' + t.getFullYear() + pad2(t.getMonth() + 1) + pad2(t.getDate()) + '-' + pad2(t.getHours()) + pad2(t.getMinutes()));
+  const sig = d.signature || '';
 
   const rows = [
     ['학생 이름', d.studentName],
@@ -1728,24 +2509,25 @@ function buildPrintDoc(record){
     '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'
   ).join('');
 
-  const shuttleRows =
-    '<tr><th>셔틀 이용 여부</th><td>' + esc(d.shuttle) + '</td></tr>' +
-    (d.shuttlePlace ? '<tr><th>승·하차 장소</th><td>' + esc(d.shuttlePlace) + '</td></tr>' : '');
+  const agreements = Array.isArray(d.agreements) ? d.agreements : [];
+  const todayStr = esc(formatKoDate(t));
 
-  const clauses = d.agreements.map((a, i) =>
+  const clauses = agreements.map((a, i) =>
     '<div class="p-clause">' +
       '<h3><span class="n">' + pad2(i + 1) + '</span>' + esc(a.title) + '</h3>' +
       '<p>' + esc(a.body) + '</p>' +
-      '<div class="p-agree"><span class="box">☑</span>확인하였습니다. <span style="color:#7D7B73;font-weight:400">(' + esc(formatKoDate(t)) + ')</span></div>' +
+      '<div class="p-agree"><span class="box">☑</span>' + CONFIRM_LABEL + ' <span style="color:#7D7B73;font-weight:400">(' + todayStr + ')</span></div>' +
     '</div>'
   ).join('');
 
-  const html =
+  const titleText = (CONFIG.titleMain + ' ' + CONFIG.titleSub).trim();
+
+  return '' +
     '<div class="p-head">' +
-      '<div class="p-brand">EPL ENGLISH ACADEMY<span>동백 제1캠퍼스 · 2026 신규생 등록</span></div>' +
+      '<div class="p-brand">EPL ENGLISH ACADEMY<span>동백 제1캠퍼스 · ' + esc(CONFIG.badge) + '</span></div>' +
       '<div class="p-docno">문서번호 <b>' + esc(docNo) + '</b><br>접수 일시 ' + esc(formatKoDateTime(t)) + '</div>' +
     '</div>' +
-    '<h1 class="p-title">2026 신규생 정보 및 개인정보 동의서</h1>' +
+    '<h1 class="p-title">' + esc(titleText) + '</h1>' +
     '<p class="p-lede">본 동의서는 EPL영어학원 동백 제1캠퍼스 신규 등록을 위해 보호자가 직접 작성·서명한 전자 동의서입니다. 서명 시점에 확인한 조항과 내용이 그대로 기록됩니다.</p>' +
 
     '<h2 class="p-h2">1. 학생 및 보호자 정보</h2>' +
@@ -1754,57 +2536,458 @@ function buildPrintDoc(record){
       '<tr><th>비상 연락처 및<br>지정 의료기관</th><td>' + esc(d.emergency) + '</td></tr>' +
     '</table>' +
 
-    '<h2 class="p-h2">2. 셔틀 탑승 여부 및 승/하차 장소</h2>' +
-    '<table class="p-table">' + shuttleRows + '</table>' +
-
-    '<h2 class="p-h2">3. 학원 규정 및 개인정보 동의</h2>' +
+    '<h2 class="p-h2">2. 학원 규정 및 개인정보 동의</h2>' +
     clauses +
     '<div class="p-clause" style="margin-top:2pt">' +
-      '<h3><span class="n">06</span>위의 안내드린 학원 규정에 대한 동의</h3>' +
-      '<div class="p-agree"><span class="box">☑</span>' + esc(RULES_AGREE_LABEL) + '</div>' +
+      '<h3><span class="n">' + pad2(agreements.length + 1) + '</span>위의 안내드린 학원 규정에 대한 동의</h3>' +
+      '<div class="p-agree"><span class="box">☑</span>' + esc(d.rulesAgreeLabel || CONFIG.rulesAgreeLabel) + '</div>' +
     '</div>' +
 
     '<div class="p-clause" style="margin-top:8pt">' +
-      '<h3><span class="n">07</span>개인정보 동의 및 초상권 사용 동의</h3>' +
-      '<p>' + esc(d.portraitBody) + '</p>' +
+      '<h3><span class="n">' + pad2(agreements.length + 2) + '</span>' + esc(d.portraitTitle || CONFIG.portraitTitle) + '</h3>' +
+      '<p>' + esc(d.portraitBody || CONFIG.portraitBody) + '</p>' +
       '<div class="p-agree"><span class="box">☑</span>초상권 사용 동의: <b>' + esc(d.portrait) + '</b></div>' +
     '</div>' +
 
-    '<h2 class="p-h2">4. 보호자 서명</h2>' +
+    '<h2 class="p-h2">3. 보호자 서명</h2>' +
     '<div class="p-sign">' +
       '<p class="line">본인은 위 미성년자의 법정 대리인으로서, 위의 모든 조항을 충분히 숙지하였고 이에 동의합니다.</p>' +
-      '<div class="img-box">' + (sig ? '<img src="' + sig + '" alt="보호자 서명">' : '') + '</div>' +
+      '<div class="img-box">' + (sig ? '<img src="' + sig + '" alt="보호자 서명">' : '<span style="font-size:9pt;color:#A63D2F">서명 이미지 없음</span>') + '</div>' +
       '<div class="who"><span>보호자 성명 <b>' + esc(d.parentName) + '</b></span><span>서명일 <b>' + esc(formatKoDate(t)) + '</b></span></div>' +
     '</div>' +
     '<p class="p-foot">본 동의서는 전자서명으로 작성되었으며, 제출 시점의 작성 내용과 서명 이미지가 함께 보관됩니다. 개인정보는 학원 등록 및 원생 관리 목적으로만 이용하고, 보유 기간 경과 후 파기합니다. 문의: EPL영어학원 동백 제1캠퍼스.</p>';
-
-  $('#printDoc').innerHTML = html;
 }
 
-$('#btnPrint').addEventListener('click', () => {
-  if (!state.submitted) return;
-  if (!$('#printDoc').innerHTML) buildPrintDoc(state.submitted);
-  setTimeout(() => window.print(), 80);
+function buildPrintDoc(rec){
+  $('#printDoc').innerHTML = contractHtml(rec);
+}
+
+/* =========================================================================
+   관리자 페이지
+   ========================================================================= */
+let ADMIN_ROWS = [];
+let ADMIN_SOURCE = '';    // remote | local | local-fail
+let currentRecord = null;
+
+function isAdminMode(){
+  try { return new URLSearchParams(location.search).get('admin') === '1'; }
+  catch (e){ return false; }
+}
+
+function showAdmin(){
+  $('#app').hidden = true;
+  $('#adminApp').hidden = false;
+  document.body.classList.add('is-admin');
+  let unlocked = false;
+  try { unlocked = sessionStorage.getItem(LS.admin) === '1'; } catch (e){}
+  if (unlocked) adminUnlocked();
+  else {
+    $('#admLogin').hidden = false;
+    $('#admMain').hidden = true;
+    setTimeout(() => { const p = $('#admPassword'); if (p) p.focus(); }, 120);
+  }
+}
+
+function adminUnlocked(){
+  $('#admLogin').hidden = true;
+  $('#admMain').hidden = false;
+  fillConfigForm();
+  const url = backendUrl();
+  $('#cfgBackend').value = url;
+  $('#connStatus').textContent = url
+    ? '저장된 주소: ' + url
+    : '아직 연결되지 않았습니다. 연결 전에는 제출 내역이 이 브라우저에만 저장됩니다.';
+  loadAdminRecords();
+}
+
+$('#admLoginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#admPassword').value.trim();
+  if (v === ADMIN_PASSWORD){
+    try { sessionStorage.setItem(LS.admin, '1'); } catch (err){}
+    $('#admLoginErr').hidden = true;
+    $('#admPassword').value = '';
+    adminUnlocked();
+  } else {
+    $('#admLoginErr').hidden = false;
+    $('#admPassword').select();
+  }
+});
+
+$$('.adm-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    $$('.adm-tab').forEach(b => b.classList.toggle('is-on', b === btn));
+    $$('.adm-panel').forEach(p => { p.hidden = p.dataset.panel !== tab; });
+    if (tab === 'records' && !ADMIN_ROWS.length) loadAdminRecords();
+  });
+});
+
+/* ---------- 탭1 : 제출 내역 ---------- */
+async function loadAdminRecords(){
+  $('#admStatus').textContent = '불러오는 중…';
+  const local = localRecords();
+
+  if (backendUrl()){
+    try {
+      const d = await apiGet({ action: 'list' });
+      ADMIN_ROWS = (d.records || []).map(r => Object.assign({ local: false }, r));
+      ADMIN_SOURCE = 'remote';
+      renderRecords();
+      return;
+    } catch (e){
+      ADMIN_SOURCE = 'local-fail';
+    }
+  } else {
+    ADMIN_SOURCE = 'local';
+  }
+
+  ADMIN_ROWS = local.map(r => ({
+    id: r.id, docNo: r.docNo, submittedAt: r.submittedAt,
+    studentName: r.studentName, parentName: r.parentName, parentPhone: r.parentPhone,
+    portrait: r.portrait, hasSignature: !!r.signature, local: true
+  }));
+  renderRecords();
+}
+
+function renderRecords(){
+  const q = ($('#admSearch').value || '').trim().toLowerCase();
+  const rows = ADMIN_ROWS
+    .filter(r => !q ||
+      String(r.studentName || '').toLowerCase().indexOf(q) >= 0 ||
+      String(r.parentName || '').toLowerCase().indexOf(q) >= 0 ||
+      String(r.parentPhone || '').replace(/[^0-9]/g, '').indexOf(q.replace(/[^0-9]/g, '') || '§') >= 0)
+    .sort((a, b) => new Date(b.submittedAt || 0) - new Date(a.submittedAt || 0));
+
+  const list = $('#recList');
+  const empty = $('#recEmpty');
+
+  if (ADMIN_SOURCE === 'remote'){
+    $('#admStatus').textContent = '구글 시트 연결됨 · 제출 ' + ADMIN_ROWS.length + '건';
+  } else if (ADMIN_SOURCE === 'local-fail'){
+    $('#admStatus').textContent = '구글 시트에 연결하지 못했습니다 · 이 브라우저 저장분 ' + ADMIN_ROWS.length + '건';
+  } else {
+    $('#admStatus').textContent = '구글 시트 미연결 · 이 브라우저 저장분 ' + ADMIN_ROWS.length + '건';
+  }
+
+  list.innerHTML = rows.map(r => {
+    const t = toDate(r.submittedAt);
+    return '<li class="rec-item" data-id="' + esc(r.id) + '" tabindex="0">' +
+      '<div class="rec-main">' +
+        '<div class="rec-name">' + esc(r.studentName || '(이름 없음)') +
+          '<span class="rec-sub">보호자 ' + esc(r.parentName || '-') + ' · ' + esc(r.parentPhone || '-') + '</span></div>' +
+        '<div class="rec-meta">' + esc(formatKoDateTime(t)) + ' · ' + esc(r.portrait || '-') + '</div>' +
+      '</div>' +
+      '<span class="rec-tag' + (r.hasSignature ? '' : ' none') + '">' + (r.hasSignature ? '서명 ✓' : '서명 없음') + '</span>' +
+      '<span class="rec-go">보기 →</span>' +
+    '</li>';
+  }).join('');
+
+  const none = rows.length === 0;
+  list.hidden = none;
+  empty.hidden = !none;
+  if (none){
+    empty.innerHTML = q
+      ? '검색 결과가 없습니다.<br>이름을 다시 확인해 주세요.'
+      : '아직 제출 내역이 없습니다.<br>학부모가 동의서를 작성·제출하면 여기에 표시됩니다.';
+  }
+}
+
+$('#admSearch').addEventListener('input', renderRecords);
+$('#admRefresh').addEventListener('click', loadAdminRecords);
+
+$('#recList').addEventListener('click', e => {
+  const item = e.target.closest('.rec-item');
+  if (item) openRecord(item.dataset.id);
+});
+$('#recList').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const item = e.target.closest('.rec-item');
+  if (item){ e.preventDefault(); openRecord(item.dataset.id); }
+});
+
+async function openRecord(id){
+  let rec = localRecords().filter(r => r.id === id)[0] || null;
+  const row = ADMIN_ROWS.filter(r => r.id === id)[0] || {};
+
+  if (!rec){
+    try {
+      const d = await apiGet({ action: 'get', id: id });
+      rec = d.record;
+    } catch (e){
+      showToast('내역을 불러오지 못했습니다.');
+      return;
+    }
+  }
+  if (!rec.signature && row.hasSignature){
+    try {
+      const s = await apiGet({ action: 'signature', id: id });
+      rec.signature = s.dataUrl;
+    } catch (e){ /* 서명 이미지는 없이 열기 */ }
+  }
+  currentRecord = rec;
+  $('#modalTitle').innerHTML = esc(rec.studentName || '동의서') +
+    '<span>' + esc(rec.parentName || '') + ' · ' + esc(rec.docNo || '') + '</span>';
+  $('#previewDoc').innerHTML = contractHtml(rec);
+  buildPrintDoc(rec);
+  $('#btnAdminPng').disabled = !rec.signature;
+  $('#recModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(){
+  $('#recModal').hidden = true;
+  document.body.style.overflow = '';
+}
+$('#modalClose').addEventListener('click', closeModal);
+$('#recModal').addEventListener('click', e => { if (e.target === $('#recModal')) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#recModal').hidden) closeModal(); });
+
+$('#btnAdminPrint').addEventListener('click', () => {
+  if (!currentRecord) return;
+  buildPrintDoc(currentRecord);
+  const prev = document.title;
+  document.title = 'EPL_동의서_' + (currentRecord.studentName || '') + '_' + ymd(currentRecord.submittedAt);
+  const restore = () => { document.title = prev; };
+  window.addEventListener('afterprint', restore, { once: true });
+  setTimeout(() => { window.print(); }, 80);
+  setTimeout(restore, 60000);
+});
+
+$('#btnAdminPng').addEventListener('click', async () => {
+  if (!currentRecord || !currentRecord.signature) return;
+  const png = await captionedSignature(currentRecord.signature, currentRecord);
+  downloadDataUrl(png, 'EPL_동의서_서명_' + (currentRecord.studentName || '') + '_' + ymd(currentRecord.submittedAt) + '.png');
+  showToast('서명 이미지를 저장했습니다.');
+});
+
+/* ---------- 탭2 : 동의서 내용 ---------- */
+function fillConfigForm(){
+  $('#cfgBadge').value = CONFIG.badge;
+  $('#cfgTitleMain').value = CONFIG.titleMain;
+  $('#cfgTitleSub').value = CONFIG.titleSub;
+  $('#cfgIntro').value = CONFIG.intro;
+  $('#cfgRulesAgree').value = CONFIG.rulesAgreeLabel;
+  $('#cfgPortraitTitle').value = CONFIG.portraitTitle;
+  $('#cfgPortraitBody').value = CONFIG.portraitBody;
+  renderClauseEditor();
+}
+
+function renderClauseEditor(){
+  const wrap = $('#clauseEditor');
+  const n = CONFIG.clauses.length;
+  wrap.innerHTML = CONFIG.clauses.map((c, i) =>
+    '<div class="clause-edit" data-i="' + i + '">' +
+      '<div class="ce-head">' +
+        '<span class="ce-no">' + pad2(i + 1) + '</span>' +
+        '<span class="ce-title">' + (c.title ? esc(c.title) : '<span style="color:#B3AFA4">제목 없음</span>') + '</span>' +
+        '<span class="ce-btns">' +
+          '<button type="button" data-act="up"' + (i === 0 ? ' disabled' : '') + ' title="위로">↑</button>' +
+          '<button type="button" data-act="down"' + (i === n - 1 ? ' disabled' : '') + ' title="아래로">↓</button>' +
+          '<button type="button" class="danger" data-act="del" title="삭제">삭제</button>' +
+        '</span>' +
+      '</div>' +
+      '<label class="adm-label">조항 제목</label>' +
+      '<input type="text" data-field="title" value="' + esc(c.title) + '">' +
+      '<label class="adm-label">조항 내용</label>' +
+      '<textarea data-field="body" rows="6">' + esc(c.body) + '</textarea>' +
+    '</div>'
+  ).join('');
+}
+
+$('#clauseEditor').addEventListener('input', e => {
+  const box = e.target.closest('.clause-edit');
+  if (!box) return;
+  const i = Number(box.dataset.i);
+  const field = e.target.dataset.field;
+  if (!field || !CONFIG.clauses[i]) return;
+  CONFIG.clauses[i][field] = e.target.value;
+  if (field === 'title'){
+    const t = box.querySelector('.ce-title');
+    t.textContent = e.target.value || '제목 없음';
+  }
+});
+
+$('#clauseEditor').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const box = btn.closest('.clause-edit');
+  const i = Number(box.dataset.i);
+  const act = btn.dataset.act;
+
+  if (act === 'up' && i > 0){
+    const tmp = CONFIG.clauses[i - 1];
+    CONFIG.clauses[i - 1] = CONFIG.clauses[i];
+    CONFIG.clauses[i] = tmp;
+  } else if (act === 'down' && i < CONFIG.clauses.length - 1){
+    const tmp = CONFIG.clauses[i + 1];
+    CONFIG.clauses[i + 1] = CONFIG.clauses[i];
+    CONFIG.clauses[i] = tmp;
+  } else if (act === 'del'){
+    if (CONFIG.clauses.length <= 1){ showToast('조항은 최소 1개가 필요합니다.'); return; }
+    if (!confirm('이 조항을 삭제할까요?\n\n' + CONFIG.clauses[i].title)) return;
+    CONFIG.clauses.splice(i, 1);
+  } else return;
+
+  renderClauseEditor();
+});
+
+$('#btnAddClause').addEventListener('click', () => {
+  CONFIG.clauses.push({ id: 'custom' + Date.now(), entry: '', title: '', body: '' });
+  renderClauseEditor();
+  const last = $('#clauseEditor').lastElementChild;
+  if (last){
+    last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const t = last.querySelector('input[data-field="title"]');
+    if (t) t.focus();
+  }
+});
+
+function collectConfigFromForm(){
+  CONFIG.badge = $('#cfgBadge').value.trim() || DEFAULT_CONFIG.badge;
+  CONFIG.titleMain = $('#cfgTitleMain').value.trim() || DEFAULT_CONFIG.titleMain;
+  CONFIG.titleSub = $('#cfgTitleSub').value.trim();
+  CONFIG.intro = $('#cfgIntro').value;
+  CONFIG.rulesAgreeLabel = $('#cfgRulesAgree').value.trim() || RULES_AGREE_LABEL;
+  CONFIG.portraitTitle = $('#cfgPortraitTitle').value.trim() || DEFAULT_CONFIG.portraitTitle;
+  CONFIG.portraitBody = $('#cfgPortraitBody').value;
+  CONFIG.clauses = CONFIG.clauses.map((c, i) => ({
+    id: c.id || ('custom' + i),
+    entry: c.entry || '',
+    title: String(c.title || '').trim(),
+    body: String(c.body || '')
+  }));
+  CONFIG.savedAt = Date.now();
+}
+
+async function saveConfig(){
+  collectConfigFromForm();
+  writeLocalConfig(CONFIG);
+  applyConfigToPage();
+  renderAgreements();
+
+  if (!backendUrl()){
+    $('#cfgStatus').textContent = '이 브라우저에 저장했습니다. (구글 시트 미연결 → 학부모 화면에는 이 기기에서만 반영)';
+    showToast('저장했습니다.');
+    return;
+  }
+
+  $('#cfgStatus').textContent = '구글 시트에 저장하는 중…';
+  try {
+    await apiPost({ type: 'saveConfig', config: CONFIG });
+  } catch (e){
+    $('#cfgStatus').textContent = '전송하지 못했습니다. 연동 주소를 확인해 주세요.';
+    return;
+  }
+
+  // 실제로 반영됐는지 원격에서 다시 읽어 확인
+  for (let attempt = 0; attempt < 3; attempt++){
+    await new Promise(r => setTimeout(r, 700));
+    try {
+      const d = await apiGet({ action: 'config' });
+      if (d.config && Number(d.config.savedAt) === Number(CONFIG.savedAt)){
+        $('#cfgStatus').textContent = '저장했습니다 · 구글 시트에 반영됨';
+        showToast('저장했습니다.');
+        return;
+      }
+    } catch (e){ /* 재시도 */ }
+  }
+  $('#cfgStatus').textContent = '전송했습니다. 시트 반영은 조금 뒤 새로고침해서 확인해 주세요.';
+  showToast('저장했습니다.');
+}
+
+$('#btnSaveConfig').addEventListener('click', saveConfig);
+
+$('#btnResetConfig').addEventListener('click', () => {
+  if (!confirm('문구를 처음 기본값으로 되돌릴까요?\n(수정한 조항·인사말이 모두 사라집니다)')) return;
+  CONFIG = clone(DEFAULT_CONFIG);
+  CONFIG.savedAt = Date.now();
+  fillConfigForm();
+  saveConfig();
+});
+
+/* ---------- 탭3 : 연동 ---------- */
+$('#btnSaveBackend').addEventListener('click', () => {
+  const url = $('#cfgBackend').value.trim();
+  if (url && !/^https:\/\/script\.google\.com\//.test(url)){
+    $('#connStatus').textContent = 'Apps Script 주소(https://script.google.com/…)를 붙여넣어 주세요.';
+    return;
+  }
+  setBackendUrl(url);
+  $('#connStatus').textContent = url ? '주소를 저장했습니다. [연결 테스트]로 확인해 보세요.' : '연동을 해제했습니다. 이 브라우저에만 저장됩니다.';
+  loadAdminRecords();
+});
+
+$('#btnTestBackend').addEventListener('click', async () => {
+  const typed = $('#cfgBackend').value.trim();
+  if (typed) setBackendUrl(typed);
+  if (!backendUrl()){ $('#connStatus').textContent = '주소를 먼저 입력해 주세요.'; return; }
+  $('#connStatus').textContent = '연결 확인 중…';
+  try {
+    const d = await apiGet({ action: 'ping' });
+    setBackendUrl(backendUrl());
+    $('#connStatus').textContent = '연결됨 · ' + (d.sheet || '제출내역') + ' 시트 · 제출 ' + (d.count || 0) + '건';
+    loadAdminRecords();
+  } catch (e){
+    $('#connStatus').textContent = '연결하지 못했습니다. 배포 설정(액세스: 모든 사용자)과 주소를 확인해 주세요.';
+  }
+});
+
+$('#btnCopyCode').addEventListener('click', async () => {
+  const code = ($('#appsScriptCode').textContent || '').trim();
+  const el = $('#copyStatus');
+  try {
+    await navigator.clipboard.writeText(code);
+    el.textContent = '복사했습니다. Apps Script 편집기에 붙여넣으세요.';
+  } catch (e){
+    const ta = document.createElement('textarea');
+    ta.value = code;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (err){ ok = false; }
+    ta.remove();
+    el.textContent = ok ? '복사했습니다. Apps Script 편집기에 붙여넣으세요.' : '복사가 막혔습니다. 코드를 길게 눌러 직접 복사해 주세요.';
+  }
+});
+
+$('#btnClearLocal').addEventListener('click', () => {
+  if (!confirm('이 브라우저에 저장된 제출 내역을 모두 지울까요?\n(구글 시트에 저장된 내역은 그대로 남습니다)')) return;
+  try { localStorage.removeItem(LS.records); } catch (e){}
+  $('#clearStatus').textContent = '이 브라우저의 저장 내역을 지웠습니다.';
+  loadAdminRecords();
 });
 
 /* =========================================================================
    초기화
    ========================================================================= */
-renderAgreements();
-resizeCanvas();
-setStep(1, { scroll: 'none' });
-window.addEventListener('load', resizeCanvas);
-window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 250));
+function initParent(){
+  renderAgreements();
+  setStep(1, { scroll: 'none' });
+  resizeCanvas();
+  window.addEventListener('load', resizeCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 250));
 
-// 조항 체크 상태를 상단 안내에 반영
-document.addEventListener('change', e => {
-  if (!e.target.classList || !e.target.classList.contains('agree-check')) return;
-  const total = $$('.agree-check').length;
-  const checked = $$('.agree-check:checked').length;
-  if (state.step === 3 && checked < total){
-    $('#navHintLeft').textContent = '조항 확인 ' + checked + ' / ' + total;
-  }
-});
+  // 조항 체크 상태를 상단 안내에 반영
+  document.addEventListener('change', e => {
+    if (!e.target.classList || !e.target.classList.contains('agree-check')) return;
+    const total = $$('.agree-check').length;
+    const checked = $$('.agree-check:checked').length;
+    if (state.step === TOTAL_STEPS && checked < total){
+      $('#navHintLeft').textContent = '조항 확인 ' + checked + ' / ' + total;
+    }
+  });
+}
+
+(function boot(){
+  loadConfig();
+  applyConfigToPage();
+  initParent();
+  if (isAdminMode()) showAdmin();
+  syncConfigFromBackend();
+})();
 </script>
 
 <!-- 서명 캔버스 안내용 대체 텍스트 (JS 미동작 시) -->
